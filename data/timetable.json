@@ -1,0 +1,51 @@
+[
+  {
+    "id": "tt-1",
+    "time": "5:30 AM",
+    "activity": "Rising Bell",
+    "note": "",
+    "order": 0
+  },
+  {
+    "id": "tt-2",
+    "time": "6:00 AM",
+    "activity": "Morning Sitting Meditation",
+    "note": "Meditation Hall",
+    "order": 1
+  },
+  {
+    "id": "tt-3",
+    "time": "7:00 AM",
+    "activity": "Walking Meditation",
+    "note": "",
+    "order": 2
+  },
+  {
+    "id": "tt-4",
+    "time": "7:45 AM",
+    "activity": "Breakfast (Silent)",
+    "note": "",
+    "order": 3
+  },
+  {
+    "id": "tt-5",
+    "time": "9:00 AM",
+    "activity": "Dharma Talk",
+    "note": "With resident teacher",
+    "order": 4
+  },
+  {
+    "id": "tt-6",
+    "time": "4:00 PM",
+    "activity": "Evening Sitting Meditation",
+    "note": "Meditation Hall",
+    "order": 5
+  },
+  {
+    "id": "tt-7",
+    "time": "8:00 PM",
+    "activity": "Silence Begins",
+    "note": "Noble silence until breakfast",
+    "order": 6
+  }
+]

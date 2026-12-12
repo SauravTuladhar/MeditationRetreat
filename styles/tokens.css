@@ -1,0 +1,27 @@
+/*
+  Default design tokens. These are the fallback values; at request time the
+  root layout injects an inline <style> block (see lib/theme/cssVars.ts)
+  that overrides --color-primary/--color-secondary/--color-surface/
+  --font-heading from data/theme.json. Every other token (radius, motion
+  durations, spacing) stays constant across clients so the "feel" of the
+  site is consistent even as brand colors change.
+*/
+:root {
+  --color-primary: #5b7a63;
+  --color-on-primary: #ffffff;
+  --color-secondary: #c89a5b;
+  --color-on-secondary: #2a2015;
+  --color-surface: #faf7f2;
+  --color-on-surface: #2b2b28;
+  --color-ink: #26281f;
+  --color-muted: #6b6f63;
+  --color-border: #e1dcd1;
+
+  --font-heading: "Georgia", "Iowan Old Style", serif;
+  --font-body: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --radius-card: 1rem;
+
+  --motion-fast: 150ms;
+  --motion-slow: 400ms;
+}

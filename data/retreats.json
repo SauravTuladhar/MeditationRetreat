@@ -1,0 +1,60 @@
+[
+  {
+    "id": "r-1",
+    "title": "Weekend Silent Retreat",
+    "startDate": "2027-01-16",
+    "endDate": "2027-01-18",
+    "teacher": "Ani Dolma Tsering",
+    "format": "Silent",
+    "capacityNotes": "20 spots, dormitory and private rooms available",
+    "registrationLink": "https://example.org/register/weekend-silent",
+    "archived": false,
+    "order": 0
+  },
+  {
+    "id": "r-2",
+    "title": "Introduction to Mindfulness",
+    "startDate": "2027-01-24",
+    "teacher": "Brother Anand Fischer",
+    "format": "Guided",
+    "capacityNotes": "Beginner-friendly, no experience needed",
+    "registrationLink": "https://example.org/register/intro-mindfulness",
+    "archived": false,
+    "order": 1
+  },
+  {
+    "id": "r-3",
+    "title": "Online Evening Sits",
+    "startDate": "2027-02-02",
+    "teacher": "Ani Dolma Tsering",
+    "format": "Online",
+    "capacityNotes": "Live-streamed, recording available after",
+    "registrationLink": "https://example.org/register/online-sits",
+    "archived": false,
+    "order": 2
+  },
+  {
+    "id": "r-4",
+    "title": "Seasonal Winter Retreat",
+    "startDate": "2027-02-14",
+    "endDate": "2027-02-21",
+    "teacher": "Brother Anand Fischer",
+    "format": "In-Person",
+    "capacityNotes": "7-day residential course, limited to 15",
+    "registrationLink": "https://example.org/register/winter-retreat",
+    "archived": false,
+    "order": 3
+  },
+  {
+    "id": "r-5",
+    "title": "Autumn Silent Retreat",
+    "startDate": "2026-10-10",
+    "endDate": "2026-10-12",
+    "teacher": "Ani Dolma Tsering",
+    "format": "Silent",
+    "capacityNotes": "",
+    "registrationLink": "",
+    "archived": true,
+    "order": 4
+  }
+]

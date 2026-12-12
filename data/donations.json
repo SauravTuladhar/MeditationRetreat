@@ -1,0 +1,12 @@
+{
+  "intro": "Serene Mountain Sangha is sustained entirely by the generosity of our community. Your donation supports resident teachers, facility upkeep, and scholarships for retreatants in need.",
+  "externalDonateLink": "https://example.org/donate/serene-mountain-sangha",
+  "qrCodeImage": "/seed/qr-code.svg",
+  "bank": {
+    "accountName": "Serene Mountain Sangha",
+    "bankName": "Mountain Valley Community Bank",
+    "accountNumber": "0123456789",
+    "branchOrSwift": "MVCBUS33",
+    "referenceNote": "Please include \"Donation\" in the transfer memo."
+  }
+}

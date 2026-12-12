@@ -1,0 +1,262 @@
+[
+  {
+    "id": "page-home",
+    "slug": "home",
+    "title": "Serene Mountain Sangha",
+    "status": "published",
+    "navPlacement": "hidden",
+    "navLabel": "",
+    "locked": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "b-home-1",
+        "type": "Hero",
+        "props": {
+          "heading": "Welcome to Serene Mountain Sangha",
+          "subheading": "A quiet mountain home for meditation practice, Dharma study, and retreat.",
+          "backgroundImage": "/seed/hero-hall.svg",
+          "ctaText": "Plan Your Visit",
+          "ctaLink": "/contact"
+        }
+      },
+      {
+        "id": "b-home-2",
+        "type": "QuoteCallout",
+        "props": {
+          "quote": "Peace comes from within. Do not seek it without.",
+          "attribution": "Teaching shared at Serene Mountain Sangha"
+        }
+      },
+      {
+        "id": "b-home-3",
+        "type": "UpcomingRetreats",
+        "props": {
+          "heading": "Upcoming Retreats & Sessions",
+          "limit": 3
+        }
+      },
+      {
+        "id": "b-home-4",
+        "type": "CardGrid",
+        "props": {
+          "heading": "Featured Teachings",
+          "cards": [
+            {
+              "title": "Silent Retreats",
+              "text": "Multi-day residential retreats held in noble silence.",
+              "image": "/seed/card-silence.svg",
+              "link": "/blog?tag=practice"
+            },
+            {
+              "title": "Community Life",
+              "text": "Shared meals, work practice, and daily sittings together.",
+              "image": "/seed/card-community.svg",
+              "link": "/about"
+            },
+            {
+              "title": "Nature & Campus",
+              "text": "Forest trails and quiet grounds surround the hall.",
+              "image": "/seed/card-nature.svg",
+              "link": "/gallery"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b-home-5",
+        "type": "DharmaMedia",
+        "props": {
+          "heading": "Latest Recorded Talk",
+          "mediaUrl": "",
+          "mediaType": "audio",
+          "description": "Check back soon -- recordings of recent Dharma talks will be posted here as they become available."
+        }
+      },
+      {
+        "id": "b-home-6",
+        "type": "DonationBlock",
+        "props": {
+          "heading": "Support This Space",
+          "subtext": "Serene Mountain Sangha relies entirely on the generosity of practitioners like you."
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-teachers",
+    "slug": "teachers",
+    "title": "Teachers",
+    "status": "published",
+    "navPlacement": "header",
+    "navLabel": "",
+    "locked": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "b-teachers-1",
+        "type": "GuruSpotlight",
+        "props": {
+          "name": "Ani Dolma Tsering",
+          "title": "Resident Teacher, Kagyu Lineage",
+          "photo": "/seed/teacher-1.svg",
+          "bio": "Ani Dolma has practiced and taught within the Kagyu lineage for over twenty years, including twelve years of traditional retreat training. She leads the center's Silent Retreats and weekly Dharma talks.",
+          "quote": "The mind that rests is the mind that sees clearly."
+        }
+      },
+      {
+        "id": "b-teachers-2",
+        "type": "GuruSpotlight",
+        "props": {
+          "name": "Brother Anand Fischer",
+          "title": "Guiding Teacher, Insight Tradition",
+          "photo": "/seed/teacher-2.svg",
+          "bio": "Brother Anand trained in the Insight (Vipassana) tradition and has guided mindfulness courses for both residential and online students since 2010. He oversees the center's beginner programs.",
+          "quote": "Begin again, as many times as it takes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-about",
+    "slug": "about",
+    "title": "About",
+    "status": "published",
+    "navPlacement": "header",
+    "navLabel": "",
+    "locked": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "b-about-1",
+        "type": "TextImageSplit",
+        "props": {
+          "heading": "Our Mission & Tradition",
+          "body": "Serene Mountain Sangha was founded to offer a quiet, accessible home for meditation practice in the Buddhist tradition, open to practitioners of every background and experience level.\n\nOur daily rhythm blends silent sitting, walking meditation, Dharma study, and shared community life, supported by resident and visiting teachers from both the Kagyu and Insight traditions.",
+          "image": "/seed/about-practice.svg",
+          "imageAlt": "Practitioners sitting in morning meditation",
+          "imagePosition": "right"
+        }
+      },
+      {
+        "id": "b-about-2",
+        "type": "DailyTimetable",
+        "props": {
+          "heading": "Daily Practice Timetable"
+        }
+      },
+      {
+        "id": "b-about-3",
+        "type": "CardGrid",
+        "props": {
+          "heading": "Core Values",
+          "cards": [
+            {
+              "title": "Compassion",
+              "text": "Practice held with warmth toward oneself and others.",
+              "image": "",
+              "link": ""
+            },
+            {
+              "title": "Simplicity",
+              "text": "A quiet, uncluttered environment for practice.",
+              "image": "",
+              "link": ""
+            },
+            {
+              "title": "Community",
+              "text": "Shared responsibility and mutual support.",
+              "image": "",
+              "link": ""
+            }
+          ]
+        }
+      },
+      {
+        "id": "b-about-4",
+        "type": "FaqList",
+        "props": {
+          "heading": "Frequently Asked Questions",
+          "items": [
+            {
+              "question": "Do I need prior meditation experience to visit?",
+              "answer": "No -- our Introduction to Mindfulness sessions are designed for complete beginners."
+            },
+            {
+              "question": "Is lodging available on-site?",
+              "answer": "Yes, both dormitory-style and private rooms are available for multi-day retreats."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-blog",
+    "slug": "blog",
+    "title": "Teachings & Media",
+    "status": "published",
+    "navPlacement": "header",
+    "navLabel": "",
+    "locked": true,
+    "usesFixedTemplate": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": []
+  },
+  {
+    "id": "page-gallery",
+    "slug": "gallery",
+    "title": "Gallery",
+    "status": "published",
+    "navPlacement": "header",
+    "navLabel": "",
+    "locked": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "b-gallery-1",
+        "type": "GalleryGrid",
+        "props": {
+          "heading": "",
+          "albumId": "all"
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-contact",
+    "slug": "contact",
+    "title": "Contact",
+    "status": "published",
+    "navPlacement": "header",
+    "navLabel": "",
+    "locked": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "b-contact-1",
+        "type": "ContactBlock",
+        "props": {
+          "heading": "Visit Us",
+          "address": "412 Pine Ridge Road\nMountain Valley, CO 80501",
+          "hours": "Daily, 8:00 AM – 6:00 PM\nSilent hours observed 8:00 PM – 6:00 AM",
+          "phone": "+1 (555) 014-2230",
+          "email": "welcome@serenemountainsangha.org",
+          "mapNote": "Located 12 miles west of Mountain Valley off Pine Ridge Road. Look for the wooden gate with prayer flags."
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-donations",
+    "slug": "donations",
+    "title": "Donations",
+    "status": "published",
+    "navPlacement": "both",
+    "navLabel": "",
+    "locked": true,
+    "usesFixedTemplate": true,
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "blocks": []
+  }
+]

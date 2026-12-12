@@ -1,0 +1,60 @@
+[
+  {
+    "id": "p-1",
+    "slug": "the-breath-as-anchor",
+    "title": "The Breath as Anchor",
+    "coverImage": "/seed/blog-cover-1.svg",
+    "summary": "A short reflection on using the breath to steady a wandering mind during sitting practice.",
+    "body": "# A Simple Anchor\n\nWhen the mind wanders -- and it will -- the breath is always available as a place to return to. This is not about controlling the breath, but about noticing it.\n\n## Practice\n\nSit comfortably. Let the breath move as it will. Each time you notice you've drifted into thought, gently come back to the sensation of breathing.\n\nThis is the whole practice, repeated thousands of times across a lifetime.",
+    "mediaEmbed": "",
+    "tags": [
+      "practice",
+      "beginners"
+    ],
+    "status": "published",
+    "publishDate": "2026-11-02"
+  },
+  {
+    "id": "p-2",
+    "slug": "guided-meditation-loving-kindness",
+    "title": "Guided Meditation: Loving-Kindness",
+    "coverImage": "/seed/blog-cover-4.svg",
+    "summary": "A 15-minute guided metta (loving-kindness) meditation recorded during our autumn retreat.",
+    "body": "This guided meditation walks through the traditional metta phrases, extending warmth first to oneself, then to loved ones, then to all beings.\n\nFind a quiet place to sit before pressing play. (Admins: attach the recording's audio URL to this post to enable the player.)",
+    "mediaEmbed": "",
+    "tags": [
+      "guided-meditation",
+      "metta"
+    ],
+    "status": "published",
+    "publishDate": "2026-11-20"
+  },
+  {
+    "id": "p-3",
+    "slug": "center-announcement-new-hall-hours",
+    "title": "Announcement: New Hall Hours",
+    "coverImage": "/seed/blog-cover-3.svg",
+    "summary": "Starting next month, the Meditation Hall will be open for self-guided sitting an hour earlier each morning.",
+    "body": "We're glad to share that beginning next month, the Meditation Hall will open at 5:00 AM instead of 6:00 AM, giving early risers more time for self-guided practice before the group sitting begins.\n\nAll other elements of the daily schedule remain the same. See the Daily Practice Timetable on our About page for the full rhythm of the day.",
+    "mediaEmbed": "",
+    "tags": [
+      "announcement"
+    ],
+    "status": "published",
+    "publishDate": "2026-12-01"
+  },
+  {
+    "id": "p-4",
+    "slug": "reflections-on-impermanence",
+    "title": "Reflections on Impermanence",
+    "coverImage": "/seed/blog-cover-2.svg",
+    "summary": "Notes from a recent Dharma talk on anicca (impermanence) and how it shows up in daily life.",
+    "body": "This post is still being drafted -- a fuller reflection on impermanence from last week's Dharma talk will be published here soon.",
+    "mediaEmbed": "",
+    "tags": [
+      "teachings"
+    ],
+    "status": "draft",
+    "publishDate": "2026-12-15"
+  }
+]

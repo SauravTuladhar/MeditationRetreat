@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+}
+
+a {
+  color: inherit;
+}
+
+/* Visible, high-contrast focus ring for keyboard navigation. Never remove
+   outline without replacing it -- this is required for WCAG keyboard
+   accessibility across every block and admin control. */
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+/* All transition/animation utility classes used by blocks (fade-in,
+   lightbox open/close, hover scale) must be gated behind this class so
+   prefers-reduced-motion is respected everywhere, per the brief. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-safe-transition {
+    transition-property: transform, opacity, background-color, color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: ease-out;
+  }
+  .motion-safe-fade-in {
+    animation: fade-in var(--motion-slow) ease-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prose-dharma p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+}
+
+.prose-dharma h2 {
+  font-size: 1.5rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.prose-dharma h3 {
+  font-size: 1.25rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.prose-dharma a {
+  text-decoration: underline;
+  color: var(--color-primary);
+}

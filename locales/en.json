@@ -1,0 +1,18 @@
+{
+  "nav.home": "Home",
+  "nav.teachers": "Teachers",
+  "nav.about": "About",
+  "nav.blog": "Teachings & Media",
+  "nav.gallery": "Gallery",
+  "nav.contact": "Contact",
+  "nav.donations": "Donations",
+  "home.hero.cta": "Plan Your Visit",
+  "donations.copy": "Copy",
+  "donations.copied": "Copied!",
+  "footer.rights": "All are welcome.",
+  "blog.readMore": "Read more",
+  "blog.draftBadge": "Draft",
+  "retreats.registerCta": "Register / Inquire",
+  "retreats.archivedLabel": "Past",
+  "gallery.viewImage": "View larger image"
+}

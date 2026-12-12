@@ -1,0 +1,87 @@
+# Architecture
+
+## Stack
+
+Next.js 14 (App Router) + TypeScript + Tailwind CSS, with local JSON-file storage behind an adapter interface. No database or external service accounts are required to run this out of the box.
+
+## Folder structure
+
+```
+app/
+  (site)/        Public, visitor-facing routes (route group adds no URL segment)
+  admin/
+    login/       Public login page
+    (protected)/ Everything requiring a signed-in admin session
+  api/
+    admin/       Admin-only CRUD endpoints (each checks the session itself, see "Auth")
+    inquiries/   Public contact-form endpoint
+blocks/          One self-contained folder per content block type (see "Blocks")
+components/      Shared UI; components/admin/ holds admin-only building blocks
+lib/             Storage adapter, theme/contrast logic, auth, markdown, i18n, shared types
+data/            JSON collections (the "database") -- safe to inspect/edit by hand if needed
+locales/         Default UI string keys (locales/en.json)
+public/uploads/  Admin-uploaded images land here at runtime
+public/seed/     Placeholder images used by the seed data
+styles/          tokens.css (default design tokens) and globals.css (base styles, motion, a11y)
+docs/            This file and the client setup guide
+```
+
+## How pages are rendered
+
+Every public page -- including the seven built-in pages (Home, Teachers, About, Blog, Gallery, Contact, Donations) -- has a corresponding `PageDoc` record in `data/pages.json` with a `status` (draft/published) and a `navPlacement` (header/footer/both/hidden). `lib/navigation.ts` builds the header and footer nav purely by reading published pages; there is no separate menu structure to keep in sync.
+
+Most pages render their `blocks` array through `components/BlockRenderer.tsx`. Two pages -- Blog and Donations -- have `usesFixedTemplate: true` and instead render a dedicated template (`app/(site)/blog/page.tsx`, `app/(site)/donations/page.tsx`) that pulls directly from the blog posts / donation settings collections, because a paginated, filterable post list and a bank-details-with-copy-buttons layout don't fit the generic block model well. Their `PageDoc` still carries title/status/nav metadata so they behave consistently in the admin Pages list and in navigation.
+
+Any page an admin creates through **Pages & Layouts** in the admin is served by `app/(site)/[slug]/page.tsx`, a catch-all route. Next.js resolves the specific routes (`/`, `/teachers`, `/about`, ...) before falling back to this dynamic segment, so the seven reserved slugs never collide with a custom page.
+
+## Blocks: schema, admin form, and fault isolation
+
+Every entry in the brief's block list (Hero Banner, Text + Image Split, Guru Spotlight, Upcoming Retreats & Sessions, Daily Timetable, Dharma Audio/Video Media, Card Grid, Gallery Grid, Quote/Teaching Callout, Donation Block, Contact/Location Block, FAQ/Schedule List) lives in its own folder under `blocks/`:
+
+```
+blocks/Hero/
+  schema.ts   Zod schema (the prop contract) + FieldSpec[] describing the admin form fields
+  Hero.tsx    The presentational component
+  index.ts    Re-exports { schema, fields, Component }
+```
+
+`blocks/registry.ts` is the **only** place that maps a block's `type` string to its schema/fields/component. Adding a new block type means creating one more folder and one more line in the registry -- nothing else in the app needs to change.
+
+Two things make a bug in one block harmless to the rest of a page:
+
+1. **Validation first.** `BlockRenderer` runs each block's `props` through its Zod `schema.safeParse` before rendering. A missing field, bad type, or hand-edited JSON produces a small "this section was skipped" placeholder instead of a crash.
+2. **Error boundary second.** Every block render is also wrapped in `components/BlockErrorBoundary.tsx`, a Client Component using `getDerivedStateFromError`. React error boundaries catch render errors from their children even when those children are Server Components rendered during SSR -- so even a runtime error inside a block's rendering (not just a bad prop) is caught locally. The rest of the page, and every other block, renders normally.
+
+The admin's **Page Builder** (`components/admin/PageBuilder.tsx` + `components/admin/BlockPropsForm.tsx`) generates its editing UI purely from each block's `fields: FieldSpec[]` -- there is no bespoke admin form per block type. Two field types (`cards`, `faqs`) are the only composite (list-of-object) cases; everything else is a scalar text/textarea/markdown/image/url/number/boolean/select field handled generically.
+
+## Theme variables & contrast guards
+
+`data/theme.json` holds four values an admin controls from **Theme & Colors**: `primaryColor`, `secondaryColor`, `surfaceColor`, `fontPreset`. On every request, both the public `(site)` layout and the admin layout call `lib/theme/cssVars.ts`, which:
+
+1. Reads the saved theme.
+2. For each brand color, calls `lib/theme/contrast.ts` to compute the WCAG contrast ratio against black and white text and picks whichever passes (or is closer to passing) as the `--color-on-*` variable.
+3. Emits a `:root { --color-primary: ...; }` block as an inline `<style>` tag.
+
+Tailwind's config (`tailwind.config.ts`) maps utility classes like `bg-primary`, `text-on-primary`, `bg-secondary` directly to these CSS custom properties. The result: one theme save propagates to every page and every block instantly, with no rebuild, and body text drawn on a custom brand color always stays legible because the "on-color" is computed, not guessed by the admin.
+
+The admin Theme page re-uses the exact same `checkContrast` function client-side to show a live AA pass/fail badge next to each color picker, and includes a "Reset to Default Theme" button that writes `lib/theme/defaultTheme.ts`'s values back into `data/theme.json`.
+
+## Storage adapter
+
+`lib/storage/types.ts` defines two small interfaces: `Store<T>` (list/get/create/update/remove) for collections, and `SettingsStore<T>` (read/write) for single-document settings like theme or donations. `lib/storage/jsonStore.ts` implements both against JSON files in `data/`. `lib/storage/collections.ts` is the only file that wires a collection name to a concrete store instance.
+
+To move a client to a real database later: write one new class implementing `Store<T>`/`SettingsStore<T>` against that database, and swap the instantiations in `collections.ts`. No route, component, or block needs to change, because they only ever import from `collections.ts`, never from `jsonStore.ts` directly.
+
+## Auth
+
+A single shared `ADMIN_PASSWORD` (per-deployment env var) is enough for a no-code CMS used by a small staff team. `lib/auth/session.ts` implements an HMAC-signed, HttpOnly session cookie with no external auth library. `app/admin/(protected)/layout.tsx` redirects unauthenticated page loads to `/admin/login`; `lib/auth/apiGuard.ts`'s `requireAdmin()` is called at the top of every admin API route, because API routes are reachable directly and the UI-level redirect doesn't protect them.
+
+## Accessibility & motion
+
+- `styles/globals.css` gates all transition/fade/lightbox animation behind `@media (prefers-reduced-motion: no-preference)`.
+- Automatic contrast guarding (above) keeps text legible regardless of chosen brand colors.
+- Every interactive element has a visible `:focus-visible` ring, images carry alt-text fields in their block schemas, and the public layout includes a skip-to-content link and semantic landmarks (`header`, `nav`, `main`, `footer`).
+
+## Multi-language-ready labels
+
+`locales/en.json` is the structural source of truth for every UI string key (nav labels, buttons, etc.). `data/locale-en.json` holds per-client overrides editable from **Site Text / Labels** in the admin, merged on top of the defaults at request time by `lib/i18n.ts`. A future locale (e.g. Spanish) would ship as its own `locales/es.json` + `data/locale-es.json` pair using the same merge strategy and an admin-facing locale switcher -- the key structure already supports it without touching any page layout.

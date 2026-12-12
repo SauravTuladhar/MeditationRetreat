@@ -1,0 +1,8 @@
+[
+  { "id": "img-1", "albumId": "album-hall", "url": "/seed/gallery-hall-1.svg", "alt": "Interior view of the meditation hall", "caption": "Morning light in the hall", "order": 0 },
+  { "id": "img-2", "albumId": "album-hall", "url": "/seed/gallery-hall-2.svg", "alt": "Cushions arranged for sitting practice", "caption": "Set up for group sitting", "order": 1 },
+  { "id": "img-3", "albumId": "album-retreats", "url": "/seed/gallery-retreat-1.svg", "alt": "Retreatants walking in silence", "caption": "Walking meditation during the autumn retreat", "order": 0 },
+  { "id": "img-4", "albumId": "album-retreats", "url": "/seed/gallery-retreat-2.svg", "alt": "Group gathered for a Dharma talk", "caption": "Dharma talk under the pavilion", "order": 1 },
+  { "id": "img-5", "albumId": "album-nature", "url": "/seed/gallery-nature-1.svg", "alt": "Forest path on the campus grounds", "caption": "The forest path", "order": 0 },
+  { "id": "img-6", "albumId": "album-nature", "url": "/seed/gallery-nature-2.svg", "alt": "View of the mountains from campus", "caption": "View from the hillside", "order": 1 }
+]

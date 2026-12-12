@@ -1,0 +1,17 @@
+[
+  {
+    "id": "album-hall",
+    "name": "Meditation Hall",
+    "order": 0
+  },
+  {
+    "id": "album-retreats",
+    "name": "Retreats",
+    "order": 1
+  },
+  {
+    "id": "album-nature",
+    "name": "Nature / Campus",
+    "order": 2
+  }
+]
