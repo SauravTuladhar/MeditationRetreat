@@ -6,9 +6,11 @@ This guide is for center staff managing the website's content. No coding knowled
 
 1. Go to `yoursite.com/admin` (replace `yoursite.com` with your actual site address).
 2. Enter the admin password for your center and click **Sign In**.
-3. You'll land on the **Dashboard**, which shows a quick snapshot: how many posts are published, how many are still drafts, upcoming retreats, published pages, and gallery photos.
+3. You'll land on the **Dashboard**, which shows a quick snapshot: how many posts are published, how many are still drafts, upcoming retreats, published pages, gallery photos, and new (unread) contact inquiries.
 
 You'll stay logged in for 12 hours, then you'll need to sign in again. Click **Log out** in the top-right corner any time you want to end your session early (e.g. on a shared computer).
+
+> If you see a page saying **"Admin setup required"** instead of a login form, the site hasn't been configured with a real password yet — an administrator needs to set `ADMIN_PASSWORD` and `SESSION_SECRET` in the hosting platform's settings first. See `docs/CLIENT_SETUP_AND_DEBUGGING.md`.
 
 The sidebar on the left (or the row of links at the top on a phone) gets you to every section:
 
@@ -18,6 +20,7 @@ The sidebar on the left (or the row of links at the top on a phone) gets you to 
 - Pages & Layouts
 - Media / Gallery
 - Donations
+- Contact Inquiries
 - Theme & Colors
 - Site Text / Labels
 
@@ -131,6 +134,17 @@ Update everything shown on the public Donations page:
 - **Bank Transfer Details** — account name, bank name, account number/IBAN, branch/SWIFT code, and an optional reference note. Visitors can click a "Copy" button next to each field.
 
 Click **Save** when done.
+
+---
+
+## Contact Inquiries
+
+Every message a visitor submits through the Contact page's inquiry form lands here — nowhere else. Check this section regularly, the same way you'd check an inbox.
+
+- New messages are highlighted and marked **(new)**. The sidebar and Dashboard also show a count of unread messages.
+- Click the sender's email address to reply directly from your own email program.
+- Click **Mark Read** / **Mark Unread** to track which messages you've handled.
+- Click **Delete** to permanently remove a message once you're done with it.
 
 ---
 

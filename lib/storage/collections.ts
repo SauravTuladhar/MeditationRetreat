@@ -9,6 +9,7 @@ import type {
   DonationSettings,
   ThemeSettings,
   LocaleStrings,
+  Inquiry,
 } from "@/lib/types";
 import { DEFAULT_THEME } from "@/lib/theme/defaultTheme";
 
@@ -23,6 +24,7 @@ export const timetableStore = new JsonStore<TimetableRow>("timetable.json");
 export const galleryImagesStore = new JsonStore<GalleryImage>("gallery-images.json");
 export const galleryAlbumsStore = new JsonStore<GalleryAlbum>("gallery-albums.json");
 export const pagesStore = new JsonStore<PageDoc>("pages.json");
+export const inquiriesStore = new JsonStore<Inquiry>("inquiries.json");
 
 export const donationsSettingsStore = new JsonSettingsStore<DonationSettings>("donations.json", {
   intro: "",

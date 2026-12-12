@@ -8,11 +8,12 @@ const NAV_LINKS = [
   { href: "/admin/pages", label: "Pages & Layouts" },
   { href: "/admin/gallery", label: "Media / Gallery" },
   { href: "/admin/donations", label: "Donations" },
+  { href: "/admin/inquiries", label: "Contact Inquiries" },
   { href: "/admin/theme", label: "Theme & Colors" },
   { href: "/admin/locales", label: "Site Text / Labels" },
 ];
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({ children, unreadInquiries = 0 }: { children: React.ReactNode; unreadInquiries?: number }) {
   return (
     <div className="min-h-screen bg-surface">
       <header className="border-b border-border bg-white/60">
@@ -31,8 +32,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <ul className="flex flex-row gap-2 overflow-x-auto sm:flex-col">
             {NAV_LINKS.map((link) => (
               <li key={link.href} className="shrink-0">
-                <a href={link.href} className="block whitespace-nowrap rounded-card px-3 py-2 text-sm font-medium text-ink hover:bg-primary/10">
+                <a href={link.href} className="flex items-center gap-2 whitespace-nowrap rounded-card px-3 py-2 text-sm font-medium text-ink hover:bg-primary/10">
                   {link.label}
+                  {link.href === "/admin/inquiries" && unreadInquiries > 0 && (
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-on-primary">{unreadInquiries}</span>
+                  )}
                 </a>
               </li>
             ))}

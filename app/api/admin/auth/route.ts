@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
-import { checkPassword, createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
+import { checkPassword, createSessionToken, hasSecureCredentialsConfigured, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 
 export async function POST(request: Request) {
+  if (!hasSecureCredentialsConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "This deployment is still using the example ADMIN_PASSWORD/SESSION_SECRET values. An administrator must set real values in the hosting environment's settings and redeploy before anyone can log in.",
+      },
+      { status: 403 },
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const password = typeof body?.password === "string" ? body.password : "";
 

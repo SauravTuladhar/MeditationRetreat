@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { hasValidSessionCookie } from "@/lib/auth/session";
+import { inquiriesStore } from "@/lib/storage/collections";
 import AdminShell from "@/components/admin/AdminShell";
 
-export default function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
+export default async function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
   if (!hasValidSessionCookie()) {
     redirect("/admin/login");
   }
-  return <AdminShell>{children}</AdminShell>;
+  const unreadInquiries = (await inquiriesStore.list()).filter((i) => !i.read).length;
+  return <AdminShell unreadInquiries={unreadInquiries}>{children}</AdminShell>;
 }

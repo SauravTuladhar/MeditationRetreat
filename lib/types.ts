@@ -105,6 +105,15 @@ export interface ThemeSettings {
 
 export type LocaleStrings = Record<string, string>;
 
+export interface Inquiry {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  receivedAt: string; // ISO datetime
+  read: boolean;
+}
+
 /**
  * Describes one editable field on a block's props, used by the generic
  * admin form (components/admin/BlockPropsForm.tsx) to render an editor

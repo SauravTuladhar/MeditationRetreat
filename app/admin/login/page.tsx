@@ -1,68 +1,34 @@
-"use client";
+import { hasSecureCredentialsConfigured } from "@/lib/auth/session";
+import AdminLoginForm from "@/components/admin/AdminLoginForm";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-
+// Server Component so the credential check runs before anything is sent
+// to the browser -- in a production deployment still using the public
+// example ADMIN_PASSWORD/SESSION_SECRET, we show setup instructions
+// instead of a login form that could never safely succeed (see
+// lib/auth/session.ts for why those example values can't be trusted).
 export default function AdminLoginPage() {
-  const router = useRouter();
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Login failed.");
-        return;
-      }
-      router.push("/admin");
-      router.refresh();
-    } finally {
-      setLoading(false);
-    }
+  if (!hasSecureCredentialsConfigured()) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+        <div className="w-full max-w-md space-y-3 rounded-card border border-amber-300 bg-amber-50 p-8 text-amber-900">
+          <h1 className="text-xl font-semibold">Admin setup required</h1>
+          <p className="text-sm">
+            This deployment is still using the example <code>ADMIN_PASSWORD</code> and/or <code>SESSION_SECRET</code> values from{" "}
+            <code>.env.example</code>. Those are public (visible to anyone who can read this project&apos;s source), so logging in is
+            disabled until real values are set.
+          </p>
+          <p className="text-sm">
+            An administrator needs to set both environment variables to real values in the hosting platform&apos;s project settings, then
+            redeploy. See <code>docs/CLIENT_SETUP_AND_DEBUGGING.md</code> for details.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-card border border-border bg-white/60 p-8">
-        <h1 className="text-xl font-semibold text-ink">Admin Login</h1>
-        <p className="text-sm text-muted">Enter the admin password for this center.</p>
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium text-ink">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            autoFocus
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-card border border-border px-3 py-2"
-          />
-        </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-700">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={loading}
-          className="motion-safe-transition w-full rounded-full bg-primary px-4 py-2 font-medium text-on-primary hover:opacity-90 disabled:opacity-60"
-        >
-          {loading ? "Signing in…" : "Sign In"}
-        </button>
-      </form>
+      <AdminLoginForm />
     </div>
   );
 }

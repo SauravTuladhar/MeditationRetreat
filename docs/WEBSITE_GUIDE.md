@@ -12,7 +12,7 @@ An overview of what visitors see on the public website, and which admin screen c
 | Teachings & Media | `/blog` | Blog posts, reflections, announcements, and Dharma talks, filterable by tag and paginated |
 | (individual post) | `/blog/post-title` | The full post, with its cover image, tags, an optional audio/video player, and the body text |
 | Gallery | `/gallery` | Photo albums (e.g. Meditation Hall, Retreats, Nature/Campus) with click-to-enlarge viewing |
-| Contact | `/contact` | Address, visiting hours, phone, email, a map note, and an inquiry form visitors can submit |
+| Contact | `/contact` | Address, visiting hours, phone, email, a map note, and an inquiry form visitors can submit (messages appear in the admin's **Contact Inquiries** section) |
 | Donations | `/donations` | An online donate link, and bank transfer details with one-click copy buttons, plus a QR code |
 | Any custom page | `/your-page-name` | Pages staff create from scratch in Pages & Layouts |
 

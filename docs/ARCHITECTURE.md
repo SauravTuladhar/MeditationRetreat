@@ -76,6 +76,8 @@ To move a client to a real database later: write one new class implementing `Sto
 
 A single shared `ADMIN_PASSWORD` (per-deployment env var) is enough for a no-code CMS used by a small staff team. `lib/auth/session.ts` implements an HMAC-signed, HttpOnly session cookie with no external auth library. `app/admin/(protected)/layout.tsx` redirects unauthenticated page loads to `/admin/login`; `lib/auth/apiGuard.ts`'s `requireAdmin()` is called at the top of every admin API route, because API routes are reachable directly and the UI-level redirect doesn't protect them.
 
+**Credential enforcement.** `.env.example`'s placeholder values are public (visible to anyone who reads this repository), and `SESSION_SECRET` isn't just a password gate — it's what signs the session cookie. If a production deployment kept the example `SESSION_SECRET`, anyone could compute a valid HMAC signature themselves and forge an admin cookie without ever calling the login endpoint, bypassing `checkPassword()` entirely. `hasSecureCredentialsConfigured()` in `lib/auth/session.ts` closes this: in production (`NODE_ENV=production`), `checkPassword()` and `isValidSessionToken()` both refuse to succeed at all while `ADMIN_PASSWORD`/`SESSION_SECRET` still match the shipped example values (or are missing/too short) — the admin area fails closed rather than being exploitable. `app/admin/login/page.tsx` checks this server-side and shows setup instructions instead of a login form in that state. Local development is exempt so the sample `.env.local` keeps working out of the box.
+
 ## Accessibility & motion
 
 - `styles/globals.css` gates all transition/fade/lightbox animation behind `@media (prefers-reduced-motion: no-preference)`.
