@@ -21,10 +21,13 @@ The sidebar on the left (or the row of links at the top on a phone) gets you to 
 - Media / Gallery
 - Donations
 - Contact Inquiries
+- Branding
 - Theme & Colors
 - Site Text / Labels
 - My Account
 - Users (Owners only)
+
+Whichever section you're currently in is highlighted in the sidebar, so it's always clear where you are.
 
 Click **View site ↗** at any time to open the public website in a new tab and see your changes.
 
@@ -150,6 +153,17 @@ Every message a visitor submits through the Contact page's inquiry form lands he
 
 ---
 
+## Branding
+
+Controls the organization name and logo shown in the website's header, footer, and browser tab titles.
+
+- **Organization name** — the text shown wherever a logo isn't set, and used in page titles.
+- **Logo** — click "Choose File" to upload one, or paste an image address instead. Leave it blank to show the text name instead of an image in the header.
+
+Click **Save**. Changes appear on the public site on the very next page load — no rebuild or redeploy needed.
+
+---
+
 ## Users & My Account
 
 **My Account** (anyone): change your own password here any time.
@@ -188,3 +202,4 @@ This controls small bits of wording used around the site — navigation names, b
 - **I unpublished something by mistake:** nothing is deleted when you unpublish — just find it in its list and flip it back to Published.
 - **I need to log in again unexpectedly:** your session automatically expires after 12 hours for security; just sign in again.
 - **A photo won't upload:** check the file is a common image format (JPG, PNG, WEBP, GIF, or SVG) and under 8MB.
+- **An action didn't seem to do anything:** if a save, delete, archive, or similar action fails (e.g. your session expired, or a required field was missing), a red message now explains what went wrong — it appears near the top of the page. Try the action again after addressing the message, or sign in again if it says you're no longer authenticated.

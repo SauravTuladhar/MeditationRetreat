@@ -26,14 +26,17 @@ Every page's visibility and position in the navigation menu (header, footer, bot
 - The **Upcoming Retreats & Sessions** section (shown on Home) pulls live from **Retreats & Sessions** — add a retreat there and it appears automatically, no page editing needed.
 - The **Daily Practice Timetable** section (shown on About) pulls live from **Daily Timetable** — edit a row there and it updates everywhere it's shown.
 - Colors, fonts, and overall look are controlled sitewide from **Theme & Colors** — one change updates every page at once.
+- The organization name and logo shown in the header, footer, and browser tab titles are controlled from **Branding**.
 - Navigation labels and other short wording are controlled from **Site Text / Labels**.
 
 ## What visitors can do
 
 - Browse all public pages and filter/paginate through blog posts by tag.
+- See which page they're currently on highlighted in the navigation menu.
+- On mobile, scroll with the header pinned in place for easy access to the menu; on larger screens, a back-to-top button appears after scrolling down and jumps back to the top of the page.
 - Click any gallery photo to view it larger (keyboard arrow keys move between photos, Escape closes it).
 - Play embedded audio/video Dharma talks directly in the browser.
-- Submit a message through the Contact page's inquiry form.
+- Submit a message through the Contact page's inquiry form, and see the actual reason if a submission fails (e.g. a required field was missing) rather than a generic error.
 - Copy bank transfer details with one click on the Donations page.
 - Use the site comfortably on a phone, tablet, or desktop — every page is responsive.
 - Use the site with a keyboard alone or a screen reader — every page has a "skip to content" link, labeled form fields, and visible focus indicators.

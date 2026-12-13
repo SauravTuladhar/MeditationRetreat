@@ -30,8 +30,10 @@ See `docs/CLIENT_SETUP_AND_DEBUGGING.md` for the full setup steps.
 ## What's included
 
 - All public pages from the brief: Home, Teachers, About, Blog/Teachings & Media, Gallery, Contact, Donations, plus admin-created custom pages.
-- A no-code admin dashboard: blog & Dharma media, retreats/sessions schedule, daily timetable, page builder with draft/publish and nav placement, donations settings, media/gallery manager, theme & brand colors with automatic contrast checking, editable UI text labels, and multi-user accounts with Owner/Editor roles.
+- A no-code admin dashboard: blog & Dharma media, retreats/sessions schedule, daily timetable, page builder with draft/publish and nav placement, donations settings, media/gallery manager, theme & brand colors with automatic contrast checking, editable organization name/logo, editable UI text labels, and multi-user accounts with Owner/Editor roles.
 - Contact-form email notifications (Resend) and SEO basics (sitemap.xml, robots.txt, per-page metadata/OG tags) — both optional/graceful if not configured.
+- Polished navigation: the current page is highlighted in both the public and admin nav, the public header freezes in place while scrolling on mobile, and a back-to-top button appears on larger screens once you've scrolled down.
+- Every admin list/settings screen and the public contact form show the server's actual error message on failure (expired session, validation error, network blip) instead of failing silently.
 - Seed content for a sample center ("Serene Mountain Sangha") so every page and admin flow can be tested immediately.
 
 ## Documentation

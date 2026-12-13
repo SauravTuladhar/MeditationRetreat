@@ -14,8 +14,8 @@ For developers handing this site off to a new meditation center's non-technical 
 4. If starting from the seed content, run `node --env-file=.env.local scripts/migrate-to-supabase.mjs` once to copy `data/*.json` into the new Supabase project. Otherwise seed the two tables directly for this client's real content.
 5. Create this client's real Owner admin account: `node --env-file=.env.local scripts/create-admin-user.mjs --email <staff email> --password '<temporary password>' --role owner`. There's no other way to get the first account in.
 6. On a hosting platform (Vercel, Railway, etc.), set all the variables above in the platform's environment variable settings — `.env.local` is never deployed (it's gitignored).
-7. Update the site name in `app/layout.tsx` (`metadata.title`) and `app/(site)/layout.tsx` (`SITE_NAME`).
-8. `npm install`, `npm run build`, `npm run start` (or deploy to your usual host).
+7. `npm install`, `npm run build`, `npm run start` (or deploy to your usual host).
+8. After first login, set this client's organization name and logo at **Admin → Branding** — it flows into the header, footer, and every page's `<title>`/OG tags immediately, no redeploy needed. (`app/layout.tsx`'s static `metadata.title` is only a fallback for the 404 page and other routes with no page-level title; update it too if you want that fallback to match.)
 
 ## Credential enforcement
 
@@ -32,6 +32,7 @@ Go to `/admin` and sign in with the email/password created by `scripts/create-ad
 - **Add a blog post / Dharma talk:** Admin → Blog & Dharma Media → New Post. Save as Draft to preview, Publish when ready.
 - **Add a retreat:** Admin → Retreats & Sessions → New Retreat. Use the ↑/↓ buttons to reorder how retreats appear on the public Upcoming Retreats block.
 - **Edit the daily schedule:** Admin → Daily Timetable. Each field saves automatically when you click away from it.
+- **Set the organization name/logo:** Admin → Branding — shown in the header, footer, and page titles.
 - **Change colors:** Admin → Theme & Colors. The badge next to each color shows whether text drawn on it will stay readable (WCAG AA); if not, the site still auto-picks black or white text so nothing becomes illegible. "Reset to Default Theme" restores the original palette.
 - **Create a new page:** Admin → Pages & Layouts → New Page → pick a starting layout → add/remove/reorder blocks → set navigation placement → Publish.
 - **Upload gallery photos:** Admin → Media / Gallery → add an album, then upload photos into it. To show an album on a page, add a "Gallery Grid" block and enter that album's ID (shown under its name).
@@ -69,4 +70,5 @@ All reads/writes go through `lib/storage/collections.ts`, which exposes one `Sto
 - **Contact form submits fine but no email arrives:** Check `RESEND_API_KEY`/`RESEND_TO_EMAIL` are set in this environment and check server logs for `[email]` warnings/errors; the form itself never fails because of email delivery problems (see `app/api/inquiries/route.ts`).
 - **An uploaded image is missing:** Uploads go to the Supabase Storage bucket named `uploads` (`app/api/admin/upload/route.ts`) — confirm that bucket exists and is public in this environment's Supabase project, and that `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` point at the right project.
 - **Admin edits aren't showing up on the public site:** Confirm `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` are set in this environment (missing env vars throw rather than silently falling back) and that this environment's Supabase project actually has `supabase/schema.sql` applied.
+- **`next build` fails prerendering `/_not-found`:** the root `app/layout.tsx`'s `metadata` export must stay static (no `generateMetadata` doing a dynamic fetch) — Next always needs a static shell for the auto-generated 404 page, and a dynamic fetch there breaks it. Per-page dynamic titles belong in that page's own `generateMetadata` (see `buildMetadata` in `lib/seo.ts`), not the root layout.
 - **Draft content shows on the public site:** Confirm the content's `status` is `draft`, not `published`, from its admin edit screen — draft posts/pages intentionally 404 for visitors via `getPublishedPageBySlug`/the posts filter in `app/(site)/blog/page.tsx`.

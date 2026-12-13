@@ -31,7 +31,7 @@ Admin-uploaded images (gallery photos, blog covers, QR codes) go to a Supabase S
 
 ## How pages are rendered
 
-Every public page -- including the seven built-in pages (Home, Teachers, About, Blog, Gallery, Contact, Donations) -- has a corresponding `PageDoc` record in `data/pages.json` with a `status` (draft/published) and a `navPlacement` (header/footer/both/hidden). `lib/navigation.ts` builds the header and footer nav purely by reading published pages; there is no separate menu structure to keep in sync.
+Every public page -- including the seven built-in pages (Home, Teachers, About, Blog, Gallery, Contact, Donations) -- has a corresponding `PageDoc` record in the `pages` collection (Supabase, via `pagesStore` -- see "Storage adapter" below) with a `status` (draft/published) and a `navPlacement` (header/footer/both/hidden). `lib/navigation.ts` builds the header and footer nav purely by reading published pages; there is no separate menu structure to keep in sync. `SiteHeader`/`AdminShell` compare each nav item's `href` against `usePathname()` to highlight the current page (`aria-current="page"` plus a style hook), so this also stays in sync automatically as pages are added or renamed.
 
 Most pages render their `blocks` array through `components/BlockRenderer.tsx`. Two pages -- Blog and Donations -- have `usesFixedTemplate: true` and instead render a dedicated template (`app/(site)/blog/page.tsx`, `app/(site)/donations/page.tsx`) that pulls directly from the blog posts / donation settings collections, because a paginated, filterable post list and a bank-details-with-copy-buttons layout don't fit the generic block model well. Their `PageDoc` still carries title/status/nav metadata so they behave consistently in the admin Pages list and in navigation.
 
@@ -59,7 +59,7 @@ The admin's **Page Builder** (`components/admin/PageBuilder.tsx` + `components/a
 
 ## Theme variables & contrast guards
 
-`data/theme.json` holds four values an admin controls from **Theme & Colors**: `primaryColor`, `secondaryColor`, `surfaceColor`, `fontPreset`. On every request, both the public `(site)` layout and the admin layout call `lib/theme/cssVars.ts`, which:
+`themeSettingsStore` (Supabase-backed, see "Storage adapter" below) holds four values an admin controls from **Theme & Colors**: `primaryColor`, `secondaryColor`, `surfaceColor`, `fontPreset`. On every request, both the public `(site)` layout and the admin layout call `lib/theme/cssVars.ts`, which:
 
 1. Reads the saved theme.
 2. For each brand color, calls `lib/theme/contrast.ts` to compute the WCAG contrast ratio against black and white text and picks whichever passes (or is closer to passing) as the `--color-on-*` variable.
@@ -90,6 +90,15 @@ Each staff member has their own account in the `admin_users` Supabase table (ema
 - `styles/globals.css` gates all transition/fade/lightbox animation behind `@media (prefers-reduced-motion: no-preference)`.
 - Automatic contrast guarding (above) keeps text legible regardless of chosen brand colors.
 - Every interactive element has a visible `:focus-visible` ring, images carry alt-text fields in their block schemas, and the public layout includes a skip-to-content link and semantic landmarks (`header`, `nav`, `main`, `footer`).
+- `components/BackToTopButton.tsx` reads `prefers-reduced-motion` directly (`window.matchMedia`) to choose `scrollTo`'s `behavior: "auto"` vs `"smooth"`, since that scroll call happens outside CSS and isn't covered by the `globals.css` gate above.
+
+## Organization identity (Branding)
+
+`siteIdentityStore` (`lib/storage/collections.ts`, same `SupabaseSettingsStore` pattern as `themeSettingsStore`) holds `{ name, logoUrl? }`, editable from **Admin → Branding** (`app/admin/(protected)/branding/page.tsx`, `app/api/admin/branding/route.ts`). The `(site)` layout reads it and passes `name`/`logoUrl` into `SiteHeader`/`SiteFooter`; `lib/seo.ts`'s `buildMetadata()` reads it directly so every public page's `<title>`/OG tags stay in sync with no changes needed at each page's `generateMetadata` call site. The root `app/layout.tsx` metadata is intentionally **static** (not wired to this store) -- see "Known gotchas" below for why.
+
+## Known gotchas
+
+- **Root layout metadata must stay static.** Giving `app/layout.tsx` a `generateMetadata()` that does a dynamic (Supabase) fetch breaks `next build`: Next always needs a static shell for the auto-generated `/_not-found` page, and a dynamic fetch in the root layout forces that page dynamic too, which fails. Per-page dynamic titles belong in that page's own `generateMetadata` (every public page already has one, via `buildMetadata()`), not the root layout. The root layout's static title is only a fallback for 404s and admin-only routes with no page-level title.
 
 ## Multi-language-ready labels
 
