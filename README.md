@@ -1,25 +1,27 @@
 # Serene Mountain Sangha — Meditation Center Website & CMS
 
-A responsive public website plus a no-code admin CMS for meditation centers and retreat spaces, built with Next.js (App Router), TypeScript, Tailwind CSS, and local JSON-file storage.
+A responsive public website plus a no-code admin CMS for meditation centers and retreat spaces, built with Next.js (App Router), TypeScript, Tailwind CSS, and Supabase (Postgres + Storage).
 
 ## Live demo
 
 **https://retreat-silk.vercel.app/**
 
-> ⚠️ **Known limitation on Vercel:** this app stores content as JSON files on disk (see "What is the database" in `docs/ARCHITECTURE.md`). Vercel's production filesystem is read-only at runtime, so you can browse the live public site, but **admin edits (new posts, uploads, theme changes, etc.) will fail to save** on this specific deployment. For a fully working admin, either run it locally (below), deploy to a host with a persistent filesystem (Railway, Render, Fly.io, a VPS), or swap the storage adapter for a real database (Vercel Postgres, Supabase, etc. — see `docs/ARCHITECTURE.md` for how the adapter is designed to be swapped).
+Admin edits now persist on Vercel: content and uploaded images are stored in Supabase rather than on the local filesystem, so they survive both read-only runtime disks and redeploys.
 
 ## Quick start (local)
 
 ```bash
 npm install
-cp .env.example .env.local   # already done for this sample; edit the password/secret for a real deployment
+cp .env.example .env.local   # set ADMIN_PASSWORD, SESSION_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 npm run dev
 ```
 
-- Public site: http://localhost:3000
-- Admin CMS: http://localhost:3000/admin (password from `ADMIN_PASSWORD` in `.env.local`, default `sangha2026`)
+Before first run, create a Supabase project, run `supabase/schema.sql` in its SQL editor, and create a public Storage bucket named `uploads`. See `docs/CLIENT_SETUP_AND_DEBUGGING.md` for the full setup steps.
 
-**Before deploying anywhere public:** change `ADMIN_PASSWORD` and `SESSION_SECRET` away from the `.env.example` placeholders. Those values are visible to anyone who can read this repo.
+- Public site: http://localhost:3000
+- Admin CMS: http://localhost:3000/admin (password from `ADMIN_PASSWORD` in `.env.local`)
+
+**Before deploying anywhere public:** change `ADMIN_PASSWORD` and `SESSION_SECRET` away from the `.env.example` placeholders, and never commit real Supabase or session credentials to git.
 
 ## What's included
 

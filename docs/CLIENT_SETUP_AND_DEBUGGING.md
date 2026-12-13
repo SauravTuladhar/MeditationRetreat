@@ -5,13 +5,15 @@ For developers handing this site off to a new meditation center's non-technical 
 ## Setting up a new client deployment
 
 1. Copy this codebase (or branch/fork it) per client.
-2. Copy `.env.example` to `.env.local` and set:
+2. Create a Supabase project for this client. In its SQL editor, run `supabase/schema.sql`. Under Storage, create a public bucket named `uploads`.
+3. Copy `.env.example` to `.env.local` and set:
    - `ADMIN_PASSWORD` — the password this center's staff will use at `/admin`. **Do not leave this as `change-me`** — see "Credential enforcement" below.
    - `SESSION_SECRET` — a long random string (`openssl rand -hex 32`). Never reuse one across clients, and never leave it as the shipped example value.
-3. On a hosting platform (Vercel, Railway, etc.), set the same two variables in the platform's environment variable settings — `.env.local` is never deployed (it's gitignored).
-4. Replace the seed content in `data/*.json` and `public/seed/*` with the real center's content, OR leave the seed data in place and let staff edit everything from `/admin` after launch (the admin can edit or delete every seeded post, retreat, page, and image).
-5. Update the site name in `app/layout.tsx` (`metadata.title`) and `app/(site)/layout.tsx` (`SITE_NAME`).
-6. `npm install`, `npm run build`, `npm run start` (or deploy to your usual Node host).
+   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — from this client's Supabase project (Settings → API). The service_role key is sensitive: never commit it, never send it to the browser.
+4. If starting from the seed content, run `node --env-file=.env.local scripts/migrate-to-supabase.mjs` once to copy `data/*.json` into the new Supabase project. Otherwise seed the two tables directly for this client's real content.
+5. On a hosting platform (Vercel, Railway, etc.), set all four variables above in the platform's environment variable settings — `.env.local` is never deployed (it's gitignored).
+6. Update the site name in `app/layout.tsx` (`metadata.title`) and `app/(site)/layout.tsx` (`SITE_NAME`).
+7. `npm install`, `npm run build`, `npm run start` (or deploy to your usual host).
 
 ## Credential enforcement
 
@@ -36,11 +38,11 @@ Go to `/admin`, enter the `ADMIN_PASSWORD` from `.env.local` (or your hosting pl
 
 ## Swapping the storage layer
 
-All reads/writes go through `lib/storage/collections.ts`, which exposes one `Store<T>` (or `SettingsStore<T>`) per collection, backed today by `lib/storage/jsonStore.ts` (plain JSON files under `data/`). To move to a real database:
+All reads/writes go through `lib/storage/collections.ts`, which exposes one `Store<T>` (or `SettingsStore<T>`) per collection, backed today by `lib/storage/supabaseStore.ts` (two generic Postgres tables in Supabase — see `supabase/schema.sql`). To move to a different database:
 
 1. Write a new class implementing `Store<T>`/`SettingsStore<T>` (see `lib/storage/types.ts`) against your database of choice.
 2. Replace the instantiations in `lib/storage/collections.ts`.
-3. Nothing else changes — no route, page, or block imports `jsonStore.ts` directly.
+3. Nothing else changes — no route, page, or block imports the store implementation directly.
 
 ## Adding a new block type
 
@@ -60,5 +62,6 @@ All reads/writes go through `lib/storage/collections.ts`, which exposes one `Sto
 - **"This section was skipped" message on a page:** The block's saved `props` failed Zod validation (likely a required field left empty) — open it in the Page Builder and re-save.
 - **Admin pages don't load / keep redirecting to login:** The session cookie expired (12h) or `SESSION_SECRET` changed (invalidates old cookies) — just log in again.
 - **Login page shows "Admin setup required" instead of a password field:** `ADMIN_PASSWORD`/`SESSION_SECRET` in this environment still match the public `.env.example` placeholders — see "Credential enforcement" above.
-- **An uploaded image is missing after deploying to a new host:** Uploaded files live in `public/uploads/`, which must persist across deploys (many hosts wipe the filesystem on each deploy) — mount it as a persistent volume, or swap the upload route (`app/api/admin/upload/route.ts`) for a cloud storage provider.
+- **An uploaded image is missing:** Uploads go to the Supabase Storage bucket named `uploads` (`app/api/admin/upload/route.ts`) — confirm that bucket exists and is public in this environment's Supabase project, and that `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` point at the right project.
+- **Admin edits aren't showing up on the public site:** Confirm `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` are set in this environment (missing env vars throw rather than silently falling back) and that this environment's Supabase project actually has `supabase/schema.sql` applied.
 - **Draft content shows on the public site:** Confirm the content's `status` is `draft`, not `published`, from its admin edit screen — draft posts/pages intentionally 404 for visitors via `getPublishedPageBySlug`/the posts filter in `app/(site)/blog/page.tsx`.

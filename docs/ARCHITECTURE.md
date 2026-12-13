@@ -2,7 +2,7 @@
 
 ## Stack
 
-Next.js 14 (App Router) + TypeScript + Tailwind CSS, with local JSON-file storage behind an adapter interface. No database or external service accounts are required to run this out of the box.
+Next.js 14 (App Router) + TypeScript + Tailwind CSS, with Supabase (Postgres + Storage) behind an adapter interface.
 
 ## Folder structure
 
@@ -18,13 +18,16 @@ app/
 blocks/          One self-contained folder per content block type (see "Blocks")
 components/      Shared UI; components/admin/ holds admin-only building blocks
 lib/             Storage adapter, theme/contrast logic, auth, markdown, i18n, shared types
-data/            JSON collections (the "database") -- safe to inspect/edit by hand if needed
+data/            Original JSON seed content -- migrated into Supabase once via scripts/migrate-to-supabase.mjs, kept here as the historical/reference source, no longer read by the running app
 locales/         Default UI string keys (locales/en.json)
-public/uploads/  Admin-uploaded images land here at runtime
-public/seed/     Placeholder images used by the seed data
+public/seed/     Placeholder images used by the seed data (static, bundled)
 styles/          tokens.css (default design tokens) and globals.css (base styles, motion, a11y)
 docs/            This file and the client setup guide
+supabase/        schema.sql -- run once in the Supabase SQL editor for a new deployment
+scripts/         migrate-to-supabase.mjs -- one-time data/*.json -> Supabase migration
 ```
+
+Admin-uploaded images (gallery photos, blog covers, QR codes) go to a Supabase Storage bucket named `uploads`, not to `public/uploads/` -- the deployed host's filesystem may be read-only or ephemeral at runtime (e.g. Vercel), so disk writes there would silently fail or not survive the next deploy.
 
 ## How pages are rendered
 
@@ -68,9 +71,9 @@ The admin Theme page re-uses the exact same `checkContrast` function client-side
 
 ## Storage adapter
 
-`lib/storage/types.ts` defines two small interfaces: `Store<T>` (list/get/create/update/remove) for collections, and `SettingsStore<T>` (read/write) for single-document settings like theme or donations. `lib/storage/jsonStore.ts` implements both against JSON files in `data/`. `lib/storage/collections.ts` is the only file that wires a collection name to a concrete store instance.
+`lib/storage/types.ts` defines two small interfaces: `Store<T>` (list/get/create/update/remove) for collections, and `SettingsStore<T>` (read/write) for single-document settings like theme or donations. `lib/storage/supabaseStore.ts` implements both against two generic Postgres tables (`cms_collections`, `cms_settings` — see `supabase/schema.sql`), using jsonb so adding/changing a field in `lib/types.ts` never needs a schema migration. `lib/storage/collections.ts` is the only file that wires a collection name to a concrete store instance; `lib/storage/jsonStore.ts` (the original file-backed implementation) is kept only as a reference, unused by the running app.
 
-To move a client to a real database later: write one new class implementing `Store<T>`/`SettingsStore<T>` against that database, and swap the instantiations in `collections.ts`. No route, component, or block needs to change, because they only ever import from `collections.ts`, never from `jsonStore.ts` directly.
+To move to a different database later: write one new class implementing `Store<T>`/`SettingsStore<T>` against it, and swap the instantiations in `collections.ts`. No route, component, or block needs to change, because they only ever import from `collections.ts`, never from the store implementation directly.
 
 ## Auth
 

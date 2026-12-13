@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
 import { requireAdmin } from "@/lib/auth/apiGuard";
+import { getSupabaseClient } from "@/lib/storage/supabaseClient";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+const BUCKET = "uploads";
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"]);
 const MAX_SIZE_BYTES = 8 * 1024 * 1024;
 
@@ -25,10 +24,11 @@ function extensionFor(mimeType: string): string {
   }
 }
 
-/** Admin image uploads (gallery photos, blog cover images, QR codes)
- * land directly on disk under public/uploads so the deployed site can
- * serve them as plain static files -- no external storage account
- * needed for a single-center deployment. */
+/** Admin image uploads (gallery photos, blog cover images, QR codes) go
+ * to a Supabase Storage bucket rather than local disk -- the deployed
+ * host's filesystem may be read-only or ephemeral at runtime (e.g.
+ * Vercel), so disk writes there would silently fail or not survive the
+ * next deploy. */
 export async function POST(request: Request) {
   const unauthorized = requireAdmin();
   if (unauthorized) return unauthorized;
@@ -45,10 +45,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "File is too large (max 8MB)." }, { status: 400 });
   }
 
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const fileName = `${randomUUID()}.${extensionFor(file.type)}`;
   const buffer = Buffer.from(await file.arrayBuffer());
-  await fs.writeFile(path.join(UPLOAD_DIR, fileName), buffer);
+  const { error } = await getSupabaseClient().storage.from(BUCKET).upload(fileName, buffer, { contentType: file.type });
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 
-  return NextResponse.json({ url: `/uploads/${fileName}` });
+  const { data } = getSupabaseClient().storage.from(BUCKET).getPublicUrl(fileName);
+  return NextResponse.json({ url: data.publicUrl });
 }
