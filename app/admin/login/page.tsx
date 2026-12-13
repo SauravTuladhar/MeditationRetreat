@@ -1,6 +1,16 @@
 import { hasSecureCredentialsConfigured } from "@/lib/auth/session";
 import AdminLoginForm from "@/components/admin/AdminLoginForm";
 
+// Reading process.env alone gives Next.js no signal that this page
+// depends on request-time state, so without this it gets statically
+// prerendered ONCE at build time -- baking in whatever env vars existed
+// during the build and ignoring the actual runtime configuration
+// (verified: it showed a login form in a test where the real check
+// should have blocked it). Forcing dynamic rendering makes every
+// request re-evaluate hasSecureCredentialsConfigured() against the
+// environment the server is actually running with right now.
+export const dynamic = "force-dynamic";
+
 // Server Component so the credential check runs before anything is sent
 // to the browser -- in a production deployment still using the public
 // example ADMIN_PASSWORD/SESSION_SECRET, we show setup instructions
