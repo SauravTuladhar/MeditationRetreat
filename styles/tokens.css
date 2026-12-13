@@ -2,9 +2,10 @@
   Default design tokens. These are the fallback values; at request time the
   root layout injects an inline <style> block (see lib/theme/cssVars.ts)
   that overrides --color-primary/--color-secondary/--color-surface/
-  --font-heading from data/theme.json. Every other token (radius, motion
-  durations, spacing) stays constant across clients so the "feel" of the
-  site is consistent even as brand colors change.
+  --font-heading from the admin-editable theme settings (Supabase, see
+  lib/storage/collections.ts's themeSettingsStore). Every other token
+  (radius, motion durations, spacing) stays constant across clients so the
+  "feel" of the site is consistent even as brand colors change.
 */
 :root {
   --color-primary: #5b7a63;
@@ -21,6 +22,11 @@
   --font-body: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
 
   --radius-card: 1rem;
+  /* A less mechanical, hand-placed radius used sparingly on a few
+     editorial accents (quote callouts, photo frames) -- not meant to
+     replace --radius-card as the uniform structural radius. */
+  --radius-organic: 2rem 1rem 2rem 1rem;
+  --shadow-soft: 0 12px 30px -12px rgba(43, 40, 30, 0.25);
 
   --motion-fast: 150ms;
   --motion-slow: 400ms;

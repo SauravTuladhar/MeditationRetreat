@@ -8,12 +8,14 @@ export default function CardGrid({ heading, cards }: CardGridProps) {
         {cards.map((card, i) => {
           const content = (
             <>
-              {card.image ? (
-                <img src={card.image} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-t-card object-cover" />
-              ) : (
-                <div className="aspect-[4/3] w-full rounded-t-card bg-border" aria-hidden="true" />
-              )}
-              <div className="p-5">
+              <div className="overflow-hidden rounded-organic">
+                {card.image ? (
+                  <img src={card.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                ) : (
+                  <div className="aspect-[4/3] w-full bg-border" aria-hidden="true" />
+                )}
+              </div>
+              <div className="px-2 pb-2 pt-4">
                 <h3 className="text-lg font-semibold text-ink">{card.title}</h3>
                 {card.text && <p className="mt-2 text-sm text-muted">{card.text}</p>}
               </div>
@@ -23,12 +25,12 @@ export default function CardGrid({ heading, cards }: CardGridProps) {
             <a
               key={i}
               href={card.link}
-              className="motion-safe-transition block overflow-hidden rounded-card border border-border bg-white/40 hover:shadow-md"
+              className="motion-safe-transition block rounded-organic border border-border bg-white/40 p-3 shadow-soft hover:-translate-y-1 hover:shadow-md"
             >
               {content}
             </a>
           ) : (
-            <div key={i} className="overflow-hidden rounded-card border border-border bg-white/40">
+            <div key={i} className="rounded-organic border border-border bg-white/40 p-3 shadow-soft">
               {content}
             </div>
           );
