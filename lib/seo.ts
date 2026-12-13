@@ -3,7 +3,12 @@ import type { Metadata } from "next";
 const SITE_NAME = "Serene Mountain Sangha";
 
 export function siteUrl(): string {
-  return process.env.SITE_URL || "http://localhost:3000";
+  // trim() guards against a stray space from a dashboard paste (see
+  // lib/storage/supabaseClient.ts for how badly that can silently
+  // break a URL); trailing slash is stripped since callers append
+  // their own leading "/".
+  const raw = process.env.SITE_URL?.trim() || "http://localhost:3000";
+  return raw.replace(/\/+$/, "");
 }
 
 /** Shared shape for every public page's generateMetadata -- title gets

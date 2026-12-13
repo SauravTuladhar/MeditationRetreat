@@ -4,7 +4,7 @@ import type { Inquiry } from "@/lib/types";
 let client: Resend | null = null;
 
 function getClient(): Resend | null {
-  const key = process.env.RESEND_API_KEY;
+  const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return null;
   if (!client) client = new Resend(key);
   return client;
@@ -15,12 +15,12 @@ function getClient(): Resend | null {
  * configured yet, so the contact form keeps working before/without it. */
 export async function sendContactNotification(inquiry: Inquiry): Promise<void> {
   const resend = getClient();
-  const to = process.env.RESEND_TO_EMAIL;
+  const to = process.env.RESEND_TO_EMAIL?.trim();
   if (!resend || !to) {
     console.warn("[email] RESEND_API_KEY/RESEND_TO_EMAIL not configured -- skipping contact notification email.");
     return;
   }
-  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
 
   await resend.emails.send({
     from,

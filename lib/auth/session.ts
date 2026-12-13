@@ -29,7 +29,7 @@ function isProduction(): boolean {
  * the sample `.env.local`.
  */
 export function hasSecureSessionSecretConfigured(): boolean {
-  const secret = process.env.SESSION_SECRET;
+  const secret = process.env.SESSION_SECRET?.trim();
   if (!secret) return false;
   if (!isProduction()) return true;
   if (secret === PLACEHOLDER_SECRET || secret.length < 16) return false;
@@ -37,7 +37,7 @@ export function hasSecureSessionSecretConfigured(): boolean {
 }
 
 function getSecret(): string {
-  const secret = process.env.SESSION_SECRET;
+  const secret = process.env.SESSION_SECRET?.trim();
   if (!secret) {
     throw new Error("SESSION_SECRET is not set. Copy .env.example to .env.local and set it.");
   }

@@ -12,8 +12,12 @@ let client: SupabaseClient | null = null;
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client;
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // trim() guards against a stray leading/trailing space from a
+  // dashboard paste -- confirmed this silently produces a broken
+  // "%20https://..." public URL for every uploaded file otherwise,
+  // with no error anywhere (the upload itself still "succeeds").
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) {
     throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set. Copy .env.example to .env.local and fill them in.");
   }
