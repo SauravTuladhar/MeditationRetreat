@@ -10,11 +10,20 @@ export default function AdminGalleryPage() {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [newAlbumName, setNewAlbumName] = useState("");
   const [pendingUpload, setPendingUpload] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const [albumsRes, imagesRes] = await Promise.all([fetch("/api/admin/gallery/albums"), fetch("/api/admin/gallery/images")]);
-    setAlbums((await albumsRes.json()).sort((a: GalleryAlbum, b: GalleryAlbum) => a.order - b.order));
-    setImages(await imagesRes.json());
+    try {
+      const [albumsRes, imagesRes] = await Promise.all([fetch("/api/admin/gallery/albums"), fetch("/api/admin/gallery/images")]);
+      const albumsData = await albumsRes.json();
+      const imagesData = await imagesRes.json();
+      if (!albumsRes.ok) throw new Error(albumsData.error || "Failed to load albums.");
+      if (!imagesRes.ok) throw new Error(imagesData.error || "Failed to load photos.");
+      setAlbums((albumsData as GalleryAlbum[]).sort((a, b) => a.order - b.order));
+      setImages(imagesData as GalleryImage[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load the gallery.");
+    }
   }
 
   useEffect(() => {
@@ -23,36 +32,68 @@ export default function AdminGalleryPage() {
 
   async function addAlbum() {
     if (!newAlbumName.trim()) return;
-    await fetch("/api/admin/gallery/albums", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newAlbumName.trim() }),
-    });
-    setNewAlbumName("");
-    load();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/gallery/albums", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newAlbumName.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to add album.");
+      setNewAlbumName("");
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add album.");
+    }
   }
 
   async function removeAlbum(album: GalleryAlbum) {
     if (!confirm(`Delete album "${album.name}" and all its photos?`)) return;
-    await fetch(`/api/admin/gallery/albums/${album.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/gallery/albums/${album.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete album.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete album.");
+    }
   }
 
   async function addImage(albumId: string) {
     const url = pendingUpload[albumId];
     if (!url) return;
-    await fetch("/api/admin/gallery/images", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ albumId, url, alt: "" }),
-    });
-    setPendingUpload((prev) => ({ ...prev, [albumId]: "" }));
-    load();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/gallery/images", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ albumId, url, alt: "" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to add photo.");
+      setPendingUpload((prev) => ({ ...prev, [albumId]: "" }));
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add photo.");
+    }
   }
 
   async function removeImage(image: GalleryImage) {
-    await fetch(`/api/admin/gallery/images/${image.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/gallery/images/${image.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to remove photo.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to remove photo.");
+    }
   }
 
   return (
@@ -61,6 +102,12 @@ export default function AdminGalleryPage() {
       <p className="mt-2 text-sm text-muted">
         Organize photos into albums (e.g. Meditation Hall, Retreats, Nature/Campus). Use an album&apos;s ID in a &ldquo;Gallery Grid&rdquo; block on any page to display it.
       </p>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <div className="mt-6 flex max-w-md gap-2">
         <input className={inputClass} placeholder="New album name" value={newAlbumName} onChange={(e) => setNewAlbumName(e.target.value)} />

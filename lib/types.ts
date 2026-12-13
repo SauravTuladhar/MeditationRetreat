@@ -96,6 +96,11 @@ export interface PageDoc {
   usesFixedTemplate?: boolean;
 }
 
+export interface SiteIdentitySettings {
+  name: string;
+  logoUrl?: string;
+}
+
 export interface ThemeSettings {
   primaryColor: string;
   secondaryColor: string;

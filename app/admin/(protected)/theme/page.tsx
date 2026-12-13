@@ -30,26 +30,43 @@ export default function AdminThemePage() {
   const [theme, setTheme] = useState<ThemeSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/theme")
       .then((res) => res.json())
-      .then(setTheme);
+      .then(setTheme)
+      .catch(() => setError("Failed to load theme settings."));
   }, []);
 
   async function handleSave() {
     if (!theme) return;
     setSaving(true);
-    await fetch("/api/admin/theme", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(theme) });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/theme", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(theme) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to save theme.");
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save theme.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleReset() {
     if (!confirm("Reset to the default theme? This cannot be undone.")) return;
-    const res = await fetch("/api/admin/theme", { method: "DELETE" });
-    setTheme(await res.json());
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/theme", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to reset theme.");
+      setTheme(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reset theme.");
+    }
   }
 
   if (!theme) return <p className="text-muted">Loading…</p>;
@@ -61,6 +78,12 @@ export default function AdminThemePage() {
         Colors here update CSS variables used across the entire public site automatically. If a chosen color would be hard to read, body text
         on top of it is switched to black or white automatically so it always stays legible.
       </p>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <ColorField label="Primary color" value={theme.primaryColor} onChange={(v) => setTheme({ ...theme, primaryColor: v })} />
       <ColorField label="Secondary / accent color" value={theme.secondaryColor} onChange={(v) => setTheme({ ...theme, secondaryColor: v })} />

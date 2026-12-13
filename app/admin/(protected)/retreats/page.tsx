@@ -6,11 +6,17 @@ import { buttonPrimaryClass, buttonDangerClass, buttonSecondaryClass } from "@/c
 
 export default function AdminRetreatsPage() {
   const [retreats, setRetreats] = useState<Retreat[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/admin/retreats");
-    const data: Retreat[] = await res.json();
-    setRetreats(data.sort((a, b) => a.order - b.order));
+    try {
+      const res = await fetch("/api/admin/retreats");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load retreats.");
+      setRetreats((data as Retreat[]).sort((a, b) => a.order - b.order));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load retreats.");
+    }
   }
 
   useEffect(() => {
@@ -18,32 +24,61 @@ export default function AdminRetreatsPage() {
   }, []);
 
   async function save(retreat: Retreat, patch: Partial<Retreat>) {
-    await fetch(`/api/admin/retreats/${retreat.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/retreats/${retreat.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to save changes.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save changes.");
+    }
   }
 
   async function move(retreat: Retreat, direction: -1 | 1) {
     if (!retreats) return;
+    setError(null);
     const sorted = [...retreats].sort((a, b) => a.order - b.order);
     const index = sorted.findIndex((r) => r.id === retreat.id);
     const swapIndex = index + direction;
     if (swapIndex < 0 || swapIndex >= sorted.length) return;
     const other = sorted[swapIndex];
-    await Promise.all([
-      fetch(`/api/admin/retreats/${retreat.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: other.order }) }),
-      fetch(`/api/admin/retreats/${other.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: retreat.order }) }),
-    ]);
-    load();
+    try {
+      const results = await Promise.all([
+        fetch(`/api/admin/retreats/${retreat.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: other.order }) }),
+        fetch(`/api/admin/retreats/${other.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: retreat.order }) }),
+      ]);
+      for (const res of results) {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || "Failed to reorder retreats.");
+        }
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reorder retreats.");
+    }
   }
 
   async function remove(retreat: Retreat) {
     if (!confirm(`Delete "${retreat.title}"?`)) return;
-    await fetch(`/api/admin/retreats/${retreat.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/retreats/${retreat.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete retreat.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete retreat.");
+    }
   }
 
   return (
@@ -54,6 +89,12 @@ export default function AdminRetreatsPage() {
           New Retreat
         </a>
       </div>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!retreats ? (
         <p className="mt-6 text-muted">Loading…</p>

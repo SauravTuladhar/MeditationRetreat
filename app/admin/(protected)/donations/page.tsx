@@ -16,28 +16,44 @@ export default function AdminDonationsPage() {
   const [settings, setSettings] = useState<DonationSettings>(BLANK);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/donations")
       .then((res) => res.json())
-      .then(setSettings);
+      .then(setSettings)
+      .catch(() => setError("Failed to load donation settings."));
   }, []);
 
   async function handleSave() {
     setSaving(true);
-    await fetch("/api/admin/donations", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(settings),
-    });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/donations", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to save donation settings.");
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save donation settings.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="max-w-xl space-y-5">
       <h1 className="text-2xl font-semibold text-ink">Donations</h1>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <div>
         <label className={labelClass}>Intro text</label>

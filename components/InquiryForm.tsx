@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 export default function InquiryForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("Something went wrong. Please try again.");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -16,10 +17,14 @@ export default function InquiryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message: data.get("message") }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || "Something went wrong. Please try again.");
+      }
       setStatus("sent");
       form.reset();
-    } catch {
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setStatus("error");
     }
   }
@@ -59,7 +64,11 @@ export default function InquiryForm() {
       >
         {status === "sending" ? "Sending…" : "Send Inquiry"}
       </button>
-      {status === "error" && <p className="text-sm text-red-700">Something went wrong. Please try again.</p>}
+      {status === "error" && (
+        <p role="alert" className="text-sm text-red-700">
+          {errorMessage}
+        </p>
+      )}
     </form>
   );
 }

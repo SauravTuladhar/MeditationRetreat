@@ -6,11 +6,13 @@ import { buttonPrimaryClass, buttonSecondaryClass } from "@/components/admin/for
 
 export default function AdminPagesPage() {
   const [pages, setPages] = useState<PageDoc[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/pages")
       .then((res) => res.json())
-      .then(setPages);
+      .then(setPages)
+      .catch(() => setError("Failed to load pages."));
   }, []);
 
   return (
@@ -25,6 +27,12 @@ export default function AdminPagesPage() {
         Edit any page&apos;s content, draft/publish status, and where it shows up in navigation. Built-in pages are marked &ldquo;Locked&rdquo;
         and can&apos;t be deleted.
       </p>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!pages ? (
         <p className="mt-6 text-muted">Loading…</p>

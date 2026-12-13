@@ -6,10 +6,17 @@ import { buttonPrimaryClass, buttonDangerClass, buttonSecondaryClass } from "@/c
 
 export default function AdminBlogListPage() {
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/admin/blog");
-    setPosts(await res.json());
+    try {
+      const res = await fetch("/api/admin/blog");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load posts.");
+      setPosts(data as BlogPost[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load posts.");
+    }
   }
 
   useEffect(() => {
@@ -17,18 +24,36 @@ export default function AdminBlogListPage() {
   }, []);
 
   async function togglePublish(post: BlogPost) {
-    await fetch(`/api/admin/blog/${post.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: post.status === "published" ? "draft" : "published" }),
-    });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/blog/${post.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: post.status === "published" ? "draft" : "published" }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to update post.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update post.");
+    }
   }
 
   async function remove(post: BlogPost) {
     if (!confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
-    await fetch(`/api/admin/blog/${post.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/blog/${post.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete post.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete post.");
+    }
   }
 
   return (
@@ -39,6 +64,12 @@ export default function AdminBlogListPage() {
           New Post
         </a>
       </div>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!posts ? (
         <p className="mt-6 text-muted">Loading…</p>

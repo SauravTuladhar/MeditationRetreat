@@ -6,11 +6,17 @@ import { inputClass, buttonPrimaryClass, buttonDangerClass, buttonSecondaryClass
 
 export default function AdminTimetablePage() {
   const [rows, setRows] = useState<TimetableRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/admin/timetable");
-    const data: TimetableRow[] = await res.json();
-    setRows(data.sort((a, b) => a.order - b.order));
+    try {
+      const res = await fetch("/api/admin/timetable");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load the timetable.");
+      setRows((data as TimetableRow[]).sort((a, b) => a.order - b.order));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load the timetable.");
+    }
   }
 
   useEffect(() => {
@@ -19,26 +25,53 @@ export default function AdminTimetablePage() {
 
   async function updateRow(row: TimetableRow, patch: Partial<TimetableRow>) {
     setRows((prev) => prev?.map((r) => (r.id === row.id ? { ...r, ...patch } : r)) ?? prev);
-    await fetch(`/api/admin/timetable/${row.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/timetable/${row.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to save changes.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save changes.");
+    }
   }
 
   async function addRow() {
-    await fetch("/api/admin/timetable", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ time: "", activity: "New activity", note: "" }),
-    });
-    load();
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/timetable", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ time: "", activity: "New activity", note: "" }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to add row.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add row.");
+    }
   }
 
   async function removeRow(row: TimetableRow) {
     if (!confirm("Delete this row?")) return;
-    await fetch(`/api/admin/timetable/${row.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/timetable/${row.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete row.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete row.");
+    }
   }
 
   async function move(row: TimetableRow, direction: -1 | 1) {
@@ -63,6 +96,12 @@ export default function AdminTimetablePage() {
         </button>
       </div>
       <p className="mt-2 text-sm text-muted">Edits save automatically as you leave each field.</p>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!rows ? (
         <p className="mt-6 text-muted">Loading…</p>

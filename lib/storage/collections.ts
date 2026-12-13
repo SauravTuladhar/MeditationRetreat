@@ -10,6 +10,7 @@ import type {
   ThemeSettings,
   LocaleStrings,
   Inquiry,
+  SiteIdentitySettings,
 } from "@/lib/types";
 import { DEFAULT_THEME } from "@/lib/theme/defaultTheme";
 
@@ -32,5 +33,9 @@ export const donationsSettingsStore = new SupabaseSettingsStore<DonationSettings
 });
 
 export const themeSettingsStore = new SupabaseSettingsStore<ThemeSettings>("theme", DEFAULT_THEME);
+
+export const siteIdentityStore = new SupabaseSettingsStore<SiteIdentitySettings>("site-identity", {
+  name: "Serene Mountain Sangha",
+});
 
 export const localeStore = new SupabaseSettingsStore<LocaleStrings>("locale-en", {});

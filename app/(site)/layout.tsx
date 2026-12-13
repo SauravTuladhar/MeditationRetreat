@@ -1,11 +1,10 @@
-import { themeSettingsStore } from "@/lib/storage/collections";
+import { themeSettingsStore, siteIdentityStore } from "@/lib/storage/collections";
 import { buildThemeCssVars } from "@/lib/theme/cssVars";
 import { getNavigation } from "@/lib/navigation";
 import { getStrings } from "@/lib/i18n";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-
-const SITE_NAME = "Serene Mountain Sangha";
+import BackToTopButton from "@/components/BackToTopButton";
 
 // Every public page reads its content from the JSON storage layer via a
 // plain async function call (no cookies()/headers()/searchParams), which
@@ -19,7 +18,12 @@ const SITE_NAME = "Serene Mountain Sangha";
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [theme, nav, strings] = await Promise.all([themeSettingsStore.read(), getNavigation(), getStrings()]);
+  const [theme, nav, strings, identity] = await Promise.all([
+    themeSettingsStore.read(),
+    getNavigation(),
+    getStrings(),
+    siteIdentityStore.read(),
+  ]);
 
   return (
     <>
@@ -31,11 +35,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <SiteHeader items={nav.header} siteName={SITE_NAME} />
+      <SiteHeader items={nav.header} siteName={identity.name} logoUrl={identity.logoUrl} />
       <main id="main-content" className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         {children}
       </main>
-      <SiteFooter items={nav.footer} siteName={SITE_NAME} footerNote={strings["footer.rights"]} />
+      <SiteFooter items={nav.footer} siteName={identity.name} footerNote={strings["footer.rights"]} />
+      <BackToTopButton />
     </>
   );
 }

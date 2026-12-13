@@ -6,11 +6,17 @@ import { buttonSecondaryClass, buttonDangerClass } from "@/components/admin/form
 
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/admin/inquiries");
-    const data: Inquiry[] = await res.json();
-    setInquiries(data.sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime()));
+    try {
+      const res = await fetch("/api/admin/inquiries");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load inquiries.");
+      setInquiries((data as Inquiry[]).sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime()));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load inquiries.");
+    }
   }
 
   useEffect(() => {
@@ -18,18 +24,36 @@ export default function AdminInquiriesPage() {
   }, []);
 
   async function toggleRead(inquiry: Inquiry) {
-    await fetch(`/api/admin/inquiries/${inquiry.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ read: !inquiry.read }),
-    });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/inquiries/${inquiry.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ read: !inquiry.read }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to update inquiry.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update inquiry.");
+    }
   }
 
   async function remove(inquiry: Inquiry) {
     if (!confirm(`Delete this message from ${inquiry.name}?`)) return;
-    await fetch(`/api/admin/inquiries/${inquiry.id}`, { method: "DELETE" });
-    load();
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/inquiries/${inquiry.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete inquiry.");
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete inquiry.");
+    }
   }
 
   const unreadCount = inquiries?.filter((i) => !i.read).length ?? 0;
@@ -40,6 +64,12 @@ export default function AdminInquiriesPage() {
         Contact Inquiries {unreadCount > 0 && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-sm text-on-primary">{unreadCount} new</span>}
       </h1>
       <p className="mt-2 text-sm text-muted">Messages submitted through the public Contact page's inquiry form.</p>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!inquiries ? (
         <p className="mt-6 text-muted">Loading…</p>

@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import type { SessionUser } from "@/lib/auth/session";
 import LogoutButton from "./LogoutButton";
 
@@ -10,10 +13,16 @@ const BASE_NAV_LINKS = [
   { href: "/admin/gallery", label: "Media / Gallery" },
   { href: "/admin/donations", label: "Donations" },
   { href: "/admin/inquiries", label: "Contact Inquiries" },
+  { href: "/admin/branding", label: "Branding" },
   { href: "/admin/theme", label: "Theme & Colors" },
   { href: "/admin/locales", label: "Site Text / Labels" },
   { href: "/admin/account", label: "My Account" },
 ];
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/admin") return pathname === "/admin";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export default function AdminShell({
   children,
@@ -24,6 +33,7 @@ export default function AdminShell({
   user: SessionUser;
   unreadInquiries?: number;
 }) {
+  const pathname = usePathname();
   const navLinks = user.role === "owner" ? [...BASE_NAV_LINKS, { href: "/admin/users", label: "Users" }] : BASE_NAV_LINKS;
 
   return (
@@ -47,16 +57,25 @@ export default function AdminShell({
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:flex-row sm:px-6">
         <nav aria-label="Admin sections" className="shrink-0 sm:w-56">
           <ul className="flex flex-row gap-2 overflow-x-auto sm:flex-col">
-            {navLinks.map((link) => (
-              <li key={link.href} className="shrink-0">
-                <a href={link.href} className="flex items-center gap-2 whitespace-nowrap rounded-card px-3 py-2 text-sm font-medium text-ink hover:bg-primary/10">
-                  {link.label}
-                  {link.href === "/admin/inquiries" && unreadInquiries > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-on-primary">{unreadInquiries}</span>
-                  )}
-                </a>
-              </li>
-            ))}
+            {navLinks.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <li key={link.href} className="shrink-0">
+                  <a
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2 whitespace-nowrap rounded-card px-3 py-2 text-sm font-medium hover:bg-primary/10 ${
+                      active ? "bg-primary/10 text-primary" : "text-ink"
+                    }`}
+                  >
+                    {link.label}
+                    {link.href === "/admin/inquiries" && unreadInquiries > 0 && (
+                      <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-on-primary">{unreadInquiries}</span>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
         <main className="min-w-0 flex-1">{children}</main>
