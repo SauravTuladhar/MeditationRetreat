@@ -1,8 +1,14 @@
 import { notFound } from "next/navigation";
 import { postsStore } from "@/lib/storage/collections";
 import { getPublishedPageBySlug } from "@/lib/pages";
+import { buildMetadata } from "@/lib/seo";
 
 const PAGE_SIZE = 6;
+
+export async function generateMetadata() {
+  const page = await getPublishedPageBySlug("blog");
+  return buildMetadata({ title: page?.title ?? "Teachings & Media", path: "/blog" });
+}
 
 export default async function BlogIndexPage({ searchParams }: { searchParams: { tag?: string; page?: string } }) {
   const page = await getPublishedPageBySlug("blog");

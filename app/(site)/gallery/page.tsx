@@ -1,6 +1,12 @@
 import { notFound } from "next/navigation";
 import { BlockRenderer } from "@/components/BlockRenderer";
 import { getPublishedPageBySlug } from "@/lib/pages";
+import { buildMetadata } from "@/lib/seo";
+
+export async function generateMetadata() {
+  const page = await getPublishedPageBySlug("gallery");
+  return buildMetadata({ title: page?.title ?? "Gallery", path: "/gallery" });
+}
 
 export default async function GalleryPage() {
   const page = await getPublishedPageBySlug("gallery");

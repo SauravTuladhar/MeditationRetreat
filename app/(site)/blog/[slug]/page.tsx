@@ -1,10 +1,26 @@
 import { notFound } from "next/navigation";
 import { postsStore } from "@/lib/storage/collections";
 import { renderMarkdownLite } from "@/lib/markdown";
+import { buildMetadata } from "@/lib/seo";
+
+async function findPublishedPost(slug: string) {
+  const posts = await postsStore.list();
+  return posts.find((p) => p.slug === slug && p.status === "published") ?? null;
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const post = await findPublishedPost(params.slug);
+  if (!post) return buildMetadata({ title: "Not Found", path: `/blog/${params.slug}` });
+  return buildMetadata({
+    title: post.title,
+    description: post.summary,
+    path: `/blog/${post.slug}`,
+    image: post.coverImage || undefined,
+  });
+}
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const posts = await postsStore.list();
-  const post = posts.find((p) => p.slug === params.slug && p.status === "published");
+  const post = await findPublishedPost(params.slug);
   if (!post) notFound();
 
   return (

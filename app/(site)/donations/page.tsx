@@ -1,7 +1,13 @@
 import { notFound } from "next/navigation";
 import { donationsSettingsStore } from "@/lib/storage/collections";
 import { getPublishedPageBySlug } from "@/lib/pages";
+import { buildMetadata } from "@/lib/seo";
 import CopyButton from "@/components/CopyButton";
+
+export async function generateMetadata() {
+  const page = await getPublishedPageBySlug("donations");
+  return buildMetadata({ title: page?.title ?? "Donations", path: "/donations" });
+}
 
 export default async function DonationsPage() {
   const page = await getPublishedPageBySlug("donations");

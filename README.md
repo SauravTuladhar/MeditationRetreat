@@ -12,21 +12,26 @@ Admin edits now persist on Vercel: content and uploaded images are stored in Sup
 
 ```bash
 npm install
-cp .env.example .env.local   # set ADMIN_PASSWORD, SESSION_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+cp .env.example .env.local   # set SESSION_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (SITE_URL/RESEND_* optional)
 npm run dev
 ```
 
-Before first run, create a Supabase project, run `supabase/schema.sql` in its SQL editor, and create a public Storage bucket named `uploads`. See `docs/CLIENT_SETUP_AND_DEBUGGING.md` for the full setup steps.
+Before first run:
+1. Create a Supabase project, run `supabase/schema.sql` in its SQL editor, and create a public Storage bucket named `uploads`.
+2. Create your Owner account: `node --env-file=.env.local scripts/create-admin-user.mjs --email you@example.com --password '...' --role owner` — there's no sign-up form, this is the only way to get the first account in.
+
+See `docs/CLIENT_SETUP_AND_DEBUGGING.md` for the full setup steps.
 
 - Public site: http://localhost:3000
-- Admin CMS: http://localhost:3000/admin (password from `ADMIN_PASSWORD` in `.env.local`)
+- Admin CMS: http://localhost:3000/admin (sign in with the email/password from step 2 above)
 
-**Before deploying anywhere public:** change `ADMIN_PASSWORD` and `SESSION_SECRET` away from the `.env.example` placeholders, and never commit real Supabase or session credentials to git.
+**Before deploying anywhere public:** change `SESSION_SECRET` away from the `.env.example` placeholder, and never commit real Supabase, Resend, or session credentials to git.
 
 ## What's included
 
 - All public pages from the brief: Home, Teachers, About, Blog/Teachings & Media, Gallery, Contact, Donations, plus admin-created custom pages.
-- A no-code admin dashboard: blog & Dharma media, retreats/sessions schedule, daily timetable, page builder with draft/publish and nav placement, donations settings, media/gallery manager, theme & brand colors with automatic contrast checking, and editable UI text labels.
+- A no-code admin dashboard: blog & Dharma media, retreats/sessions schedule, daily timetable, page builder with draft/publish and nav placement, donations settings, media/gallery manager, theme & brand colors with automatic contrast checking, editable UI text labels, and multi-user accounts with Owner/Editor roles.
+- Contact-form email notifications (Resend) and SEO basics (sitemap.xml, robots.txt, per-page metadata/OG tags) — both optional/graceful if not configured.
 - Seed content for a sample center ("Serene Mountain Sangha") so every page and admin flow can be tested immediately.
 
 ## Documentation

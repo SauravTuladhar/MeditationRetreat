@@ -1,39 +1,37 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import type { AdminRole } from "@/lib/storage/adminUsers";
 
 const COOKIE_NAME = "admin_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
-// These must match .env.example exactly. They are PUBLIC -- anyone who
-// can read this (open-source) repo already knows them.
-const PLACEHOLDER_PASSWORD = "change-me";
+// Must match .env.example exactly -- it's PUBLIC, anyone who can read
+// this (open-source) repo already knows it.
 const PLACEHOLDER_SECRET = "change-this-to-a-long-random-string";
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: AdminRole;
+}
 
 function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
 /**
- * In production, refuses to treat the shipped example credentials as
- * real. This matters more than it looks: SESSION_SECRET signs the
- * session cookie, so if a deployment is still using the public example
- * value, anyone who has read .env.example on GitHub can compute a valid
- * signature themselves and forge an admin cookie WITHOUT ever calling
- * the login endpoint -- checkPassword() alone can't catch that attack.
- * The only safe fix is to fail closed everywhere (login, cookie
- * validation) whenever the configured secret/password still matches the
- * public placeholder, is empty, or is suspiciously short.
- *
- * Local development is exempt so `npm run dev` still works out of the
- * box with the sample .env.local -- only a production deployment
- * (NODE_ENV=production, which Vercel sets automatically) enforces this.
+ * In production, refuses to sign or trust session cookies while
+ * SESSION_SECRET is still the shipped placeholder, missing, or
+ * suspiciously short. SESSION_SECRET signs the cookie, so a deployment
+ * that kept the example value would let anyone compute a valid
+ * signature themselves and forge an admin cookie without ever logging
+ * in. Local development is exempt so `npm run dev` keeps working with
+ * the sample `.env.local`.
  */
-export function hasSecureCredentialsConfigured(): boolean {
-  const password = process.env.ADMIN_PASSWORD;
+export function hasSecureSessionSecretConfigured(): boolean {
   const secret = process.env.SESSION_SECRET;
-  if (!password || !secret) return false;
+  if (!secret) return false;
   if (!isProduction()) return true;
-  if (password === PLACEHOLDER_PASSWORD) return false;
   if (secret === PLACEHOLDER_SECRET || secret.length < 16) return false;
   return true;
 }
@@ -50,42 +48,48 @@ function sign(payload: string): string {
   return createHmac("sha256", getSecret()).update(payload).digest("hex");
 }
 
-/** Builds a signed "expiresAt.signature" token. No external auth library --
- * a single shared admin password is enough for the no-code CMS use case,
- * and this keeps the dependency footprint (and audit surface) minimal. */
-export function createSessionToken(): string {
-  const expiresAt = Date.now() + SESSION_TTL_MS;
-  const payload = String(expiresAt);
+function encodePayload(data: SessionUser & { expiresAt: number }): string {
+  return Buffer.from(JSON.stringify(data)).toString("base64url");
+}
+
+function decodePayload(encoded: string): (SessionUser & { expiresAt: number }) | null {
+  try {
+    return JSON.parse(Buffer.from(encoded, "base64url").toString("utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Builds a signed "<base64url-json>.<signature>" token carrying who
+ * this session belongs to, so requireOwner()/getSessionUser() can check
+ * the role without a database round trip on every request. No external
+ * auth library -- per-user accounts still only need a signed cookie. */
+export function createSessionToken(user: SessionUser): string {
+  const payload = encodePayload({ ...user, expiresAt: Date.now() + SESSION_TTL_MS });
   return `${payload}.${sign(payload)}`;
 }
 
-export function isValidSessionToken(token: string | undefined): boolean {
-  if (!token) return false;
-  if (!hasSecureCredentialsConfigured()) return false;
+/** Validates the session cookie and returns who it belongs to, or null
+ * if there's no session, it's expired/tampered, or SESSION_SECRET isn't
+ * securely configured in this environment. */
+export function getSessionUser(): SessionUser | null {
+  if (!hasSecureSessionSecretConfigured()) return null;
+  const token = cookies().get(COOKIE_NAME)?.value;
+  if (!token) return null;
+
   const [payload, signature] = token.split(".");
-  if (!payload || !signature) return false;
+  if (!payload || !signature) return null;
+
   const expected = sign(payload);
   const sigBuffer = Buffer.from(signature, "hex");
   const expectedBuffer = Buffer.from(expected, "hex");
-  if (sigBuffer.length !== expectedBuffer.length) return false;
-  if (!timingSafeEqual(sigBuffer, expectedBuffer)) return false;
-  return Date.now() < Number(payload);
-}
+  if (sigBuffer.length !== expectedBuffer.length) return null;
+  if (!timingSafeEqual(sigBuffer, expectedBuffer)) return null;
 
-export function checkPassword(candidate: string): boolean {
-  if (!hasSecureCredentialsConfigured()) return false;
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
-  const a = Buffer.from(candidate);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  const data = decodePayload(payload);
+  if (!data || Date.now() >= data.expiresAt) return null;
+  return { id: data.id, email: data.email, role: data.role };
 }
 
 export const SESSION_COOKIE_NAME = COOKIE_NAME;
-
-/** Server-side helper for use in Server Components / layouts. */
-export function hasValidSessionCookie(): boolean {
-  const token = cookies().get(COOKIE_NAME)?.value;
-  return isValidSessionToken(token);
-}
+export const SESSION_MAX_AGE_SECONDS = SESSION_TTL_MS / 1000;

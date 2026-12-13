@@ -5,12 +5,12 @@ This guide is for center staff managing the website's content. No coding knowled
 ## Logging in
 
 1. Go to `yoursite.com/admin` (replace `yoursite.com` with your actual site address).
-2. Enter the admin password for your center and click **Sign In**.
+2. Enter your email and password and click **Sign In**. Each staff member has their own account — see "Users & My Account" below if you need one created.
 3. You'll land on the **Dashboard**, which shows a quick snapshot: how many posts are published, how many are still drafts, upcoming retreats, published pages, gallery photos, and new (unread) contact inquiries.
 
 You'll stay logged in for 12 hours, then you'll need to sign in again. Click **Log out** in the top-right corner any time you want to end your session early (e.g. on a shared computer).
 
-> If you see a page saying **"Admin setup required"** instead of a login form, the site hasn't been configured with a real password yet — an administrator needs to set `ADMIN_PASSWORD` and `SESSION_SECRET` in the hosting platform's settings first. See `docs/CLIENT_SETUP_AND_DEBUGGING.md`.
+> If you see a page saying **"Admin setup required"** instead of a login form, the site hasn't been configured with a real session secret yet — an administrator needs to set `SESSION_SECRET` in the hosting platform's settings first. See `docs/CLIENT_SETUP_AND_DEBUGGING.md`.
 
 The sidebar on the left (or the row of links at the top on a phone) gets you to every section:
 
@@ -23,6 +23,8 @@ The sidebar on the left (or the row of links at the top on a phone) gets you to 
 - Contact Inquiries
 - Theme & Colors
 - Site Text / Labels
+- My Account
+- Users (Owners only)
 
 Click **View site ↗** at any time to open the public website in a new tab and see your changes.
 
@@ -139,12 +141,27 @@ Click **Save** when done.
 
 ## Contact Inquiries
 
-Every message a visitor submits through the Contact page's inquiry form lands here — nowhere else. Check this section regularly, the same way you'd check an inbox.
+Every message a visitor submits through the Contact page's inquiry form lands here. If this deployment has email notifications set up, you'll also get an email as soon as one arrives — otherwise, check this section regularly, the same way you'd check an inbox.
 
 - New messages are highlighted and marked **(new)**. The sidebar and Dashboard also show a count of unread messages.
 - Click the sender's email address to reply directly from your own email program.
 - Click **Mark Read** / **Mark Unread** to track which messages you've handled.
 - Click **Delete** to permanently remove a message once you're done with it.
+
+---
+
+## Users & My Account
+
+**My Account** (anyone): change your own password here any time.
+
+**Users** (Owners only): manage who can log in.
+
+- **Add User** — set their email, a temporary password (tell them to change it from My Account after signing in), and a role:
+  - **Owner** — full access, including managing other users.
+  - **Editor** — full access to every content screen, just not this Users page.
+- **Make Owner / Make Editor** — change an existing user's role.
+- **Reset Password** — set a new temporary password for someone who's locked out.
+- **Delete** — remove an account entirely. You can't delete or demote the last remaining Owner, so there's always at least one person who can manage accounts.
 
 ---
 

@@ -1,7 +1,13 @@
 import { notFound } from "next/navigation";
 import { BlockRenderer } from "@/components/BlockRenderer";
 import { getPublishedPageBySlug } from "@/lib/pages";
+import { buildMetadata } from "@/lib/seo";
 import InquiryForm from "@/components/InquiryForm";
+
+export async function generateMetadata() {
+  const page = await getPublishedPageBySlug("contact");
+  return buildMetadata({ title: page?.title ?? "Contact", path: "/contact" });
+}
 
 export default async function ContactPage() {
   const page = await getPublishedPageBySlug("contact");

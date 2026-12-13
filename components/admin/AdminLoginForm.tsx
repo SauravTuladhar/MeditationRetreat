@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function AdminLoginForm() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -17,7 +18,7 @@ export default function AdminLoginForm() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -34,7 +35,21 @@ export default function AdminLoginForm() {
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-card border border-border bg-white/60 p-8">
       <h1 className="text-xl font-semibold text-ink">Admin Login</h1>
-      <p className="text-sm text-muted">Enter the admin password for this center.</p>
+      <p className="text-sm text-muted">Sign in with your admin account for this center.</p>
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium text-ink">
+          Email
+        </label>
+        <input
+          id="email"
+          type="email"
+          required
+          autoFocus
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-1 w-full rounded-card border border-border px-3 py-2"
+        />
+      </div>
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-ink">
           Password
@@ -43,7 +58,6 @@ export default function AdminLoginForm() {
           id="password"
           type="password"
           required
-          autoFocus
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="mt-1 w-full rounded-card border border-border px-3 py-2"
