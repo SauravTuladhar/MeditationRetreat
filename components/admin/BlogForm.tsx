@@ -121,6 +121,11 @@ export default function BlogForm({ postId, initial }: { postId?: string; initial
         <button type="button" disabled={saving} onClick={() => handleSave("published")} className={buttonPrimaryClass}>
           Publish
         </button>
+        {postId && (
+          <a href={`/preview/blog/${postId}`} target="_blank" rel="noreferrer" className={buttonSecondaryClass}>
+            Preview ↗
+          </a>
+        )}
       </div>
     </div>
   );

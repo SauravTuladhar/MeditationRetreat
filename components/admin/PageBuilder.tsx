@@ -196,6 +196,11 @@ export default function PageBuilder({ pageId, initial }: { pageId?: string; init
         <button type="button" disabled={saving} onClick={handleSave} className={buttonPrimaryClass}>
           {saving ? "Saving…" : "Save Page"}
         </button>
+        {pageId && (
+          <a href={`/preview/pages/${pageId}`} target="_blank" rel="noreferrer" className={buttonSecondaryClass}>
+            Preview ↗
+          </a>
+        )}
         {pageId && !draft.locked && (
           <button type="button" onClick={handleDelete} className={buttonDangerClass}>
             Delete Page
