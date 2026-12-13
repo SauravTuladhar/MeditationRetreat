@@ -67,7 +67,7 @@ The admin's **Page Builder** (`components/admin/PageBuilder.tsx` + `components/a
 
 Tailwind's config (`tailwind.config.ts`) maps utility classes like `bg-primary`, `text-on-primary`, `bg-secondary` directly to these CSS custom properties. The result: one theme save propagates to every page and every block instantly, with no rebuild, and body text drawn on a custom brand color always stays legible because the "on-color" is computed, not guessed by the admin.
 
-The admin Theme page re-uses the exact same `checkContrast` function client-side to show a live AA pass/fail badge next to each color picker, and includes a "Reset to Default Theme" button that writes `lib/theme/defaultTheme.ts`'s values back into `data/theme.json`.
+The admin Theme page re-uses the exact same `checkContrast` function client-side to show a live AA pass/fail badge next to each color picker, and includes a "Reset to Default Theme" button that writes `lib/theme/defaultTheme.ts`'s values back into `themeSettingsStore`.
 
 ## Storage adapter
 
@@ -102,4 +102,24 @@ Each staff member has their own account in the `admin_users` Supabase table (ema
 
 ## Multi-language-ready labels
 
-`locales/en.json` is the structural source of truth for every UI string key (nav labels, buttons, etc.). `data/locale-en.json` holds per-client overrides editable from **Site Text / Labels** in the admin, merged on top of the defaults at request time by `lib/i18n.ts`. A future locale (e.g. Spanish) would ship as its own `locales/es.json` + `data/locale-es.json` pair using the same merge strategy and an admin-facing locale switcher -- the key structure already supports it without touching any page layout.
+`locales/en.json` is the structural source of truth for every UI string key (nav labels, buttons, etc.). `localeStore` (Supabase-backed, `lib/storage/collections.ts`) holds per-client overrides editable from **Site Text / Labels** in the admin, merged on top of the defaults at request time by `lib/i18n.ts`. A future locale (e.g. Spanish) would ship as its own `locales/es.json` file plus a second `SupabaseSettingsStore` keyed `locale-es` using the same merge strategy and an admin-facing locale switcher -- the key structure already supports it without touching any page layout.
+
+## Media handling (gallery picker, background video, client-side resize)
+
+Every block image field and the Branding logo/Donations QR code fields funnel through one component, `components/admin/ImageUploadField.tsx` -- both the generic `"image"` case in `components/admin/BlockPropsForm.tsx` and `CardsField`'s per-card image inside that same file call it directly. This is deliberate: a feature added to `ImageUploadField` once (the gallery picker, client-side resize) applies everywhere an admin picks an image, with no changes needed to `BlockPropsForm.tsx` or any `blocks/*/schema.ts`.
+
+- **Gallery picker.** `components/admin/GalleryPickerModal.tsx` fetches the same admin-gated `/api/admin/gallery/albums` and `/api/admin/gallery/images` endpoints the Media/Gallery admin page already uses, groups images by album, and calls the field's existing `onChange(url)` on selection -- identical codepath to pasting a URL. No new API route.
+- **Client-side resize.** `lib/images/clientResize.ts`'s `resizeImageFile()` draws an oversized photo to a canvas (capped at ~2000px on the long edge, preserving aspect ratio) and re-encodes it before `ImageUploadField` builds the upload `FormData`. SVG and GIF pass through untouched (vector / animated-frame formats a canvas redraw would break); a resize failure falls back to uploading the original file rather than blocking the upload. This is intentionally client-side only -- `next.config.mjs` opts out of `next/image` (`images: { unoptimized: true }`) because admins can paste arbitrary external image URLs, not just their own uploads, which doesn't fit `next/image`'s domain-allowlist model.
+- **Hero background video.** `blocks/Hero/schema.ts`'s `backgroundVideo` is a plain `type: "url"` field (paste a direct MP4/WebM link), mirroring `blocks/DharmaMedia`'s existing paste-a-URL audio/video pattern rather than adding video upload support. `Hero.tsx` layers the background image (always rendered when set, acting as the fallback), an optional `<video autoPlay muted loop playsInline>` on top, and the existing dark overlay on top of both. `styles/globals.css`'s `.motion-safe-bg-video` rule hides the video layer under `@media (prefers-reduced-motion: reduce)` -- a pure CSS gate, so `Hero.tsx` stays a plain Server Component with no client-side JS needed to respect that preference.
+
+## Preview-before-publish
+
+Draft gating on every live route is slug-based and untouched by preview (`lib/pages.ts`'s `getPublishedPageBySlug`, and an inline published-only filter in `app/(site)/blog/[slug]/page.tsx`). Preview is a separate, **id-based**, staff-only route tree instead:
+
+- `components/PageDocBody.tsx` and `components/BlogPostBody.tsx` hold the actual render JSX (heading + `BlockRenderer`, and the full blog `<article>`, respectively), extracted out of the live routes. Both the live route and the preview route render the same component, so preview can never drift from what a visitor would actually see post-publish.
+- `app/(site)/preview/pages/[id]/page.tsx` and `app/(site)/preview/blog/[id]/page.tsx` call `getSessionUser()` (the same check `app/admin/(protected)/layout.tsx` uses) and `redirect("/admin/login")` if there's no session, then look the record up **by id** (`pagesStore.get(id)` / `postsStore.get(id)`) with no status filter, and render it with a `PreviewBanner`. Living under `app/(site)/...` (not `app/admin/...`) means these inherit `SiteHeader`/`SiteFooter`/theme CSS from `app/(site)/layout.tsx` automatically, which is the point -- preview should use the real site chrome. No new auth/token mechanism: a new tab in the same browser already shares the session cookie.
+- `components/admin/PageBuilder.tsx` / `components/admin/BlogForm.tsx` link to `/preview/pages/${pageId}` / `/preview/blog/${postId}`, shown only once the record has an id (i.e. saved at least once).
+
+## Design tokens for editorial accents
+
+`styles/tokens.css` added `--radius-organic` (an asymmetric, hand-placed-feeling radius) and `--shadow-soft` (a warm, low-opacity shadow) alongside the original `--radius-card`, mapped into Tailwind as `rounded-organic`/`shadow-soft` the same way `rounded-card` is. These are applied selectively -- Quote Callout, Guru Spotlight, Text + Image Split, Card Grid, and Hero -- rather than site-wide, since `--radius-card` remains the uniform structural radius for buttons/inputs/containers. Brand colors (`primaryColor`/`secondaryColor`/`surfaceColor`, admin-editable via Theme & Colors) are untouched by this -- the new tokens are shape/shadow only, so an admin's saved color choices aren't fought by this pass.

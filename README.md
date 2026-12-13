@@ -34,6 +34,9 @@ See `docs/CLIENT_SETUP_AND_DEBUGGING.md` for the full setup steps.
 - Contact-form email notifications (Resend) and SEO basics (sitemap.xml, robots.txt, per-page metadata/OG tags) — both optional/graceful if not configured.
 - Polished navigation: the current page is highlighted in both the public and admin nav, the public header freezes in place while scrolling on mobile, and a back-to-top button appears on larger screens once you've scrolled down.
 - Every admin list/settings screen and the public contact form show the server's actual error message on failure (expired session, validation error, network blip) instead of failing silently.
+- A gallery picker for every block/branding image field, an optional looping background video on the Hero block, and automatic client-side resizing/compression of uploaded photos.
+- Preview-before-publish: a staff-only link opens any draft page or blog post in a new tab, rendered exactly as visitors will see it once published.
+- A warm/organic editorial visual pass (soft shadows, hand-placed accent shapes, decorative pull-quote styling) on the Hero, Quote Callout, Guru Spotlight, Text + Image Split, and Card Grid blocks.
 - Seed content for a sample center ("Serene Mountain Sangha") so every page and admin flow can be tested immediately.
 
 ## Documentation

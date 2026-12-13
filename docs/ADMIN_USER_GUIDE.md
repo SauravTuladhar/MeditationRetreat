@@ -47,7 +47,7 @@ Use this for teachings, reflections, announcements, and recorded Dharma talks.
    - **Audio/video Dharma talk URL** (optional) — paste a direct link to a recording to add a playable audio/video player under the post.
    - **Tags** — comma-separated words visitors can filter by (e.g. `practice, beginners`).
    - **Publish date** — controls the order posts appear in (newest first).
-3. Click **Save as Draft** to save without showing it on the site yet, or **Publish** to make it live immediately.
+3. Click **Save as Draft** to save without showing it on the site yet, or **Publish** to make it live immediately. Once saved, click **Preview ↗** to open it in a new tab exactly as visitors will see it — useful for checking a draft before publishing.
 
 **To edit, publish/unpublish, or delete a post:** go to Blog & Dharma Media, find it in the list, and use the buttons on the right. Unpublishing a post keeps it saved but hides it from visitors — handy if you want to pull something down temporarily without losing the writing.
 
@@ -90,7 +90,7 @@ This is the most flexible part of the admin — it's how you build and edit page
 3. Below that is the list of **Blocks** that make up the page. Click a block's name to expand it and edit its content (headings, text, images, links — whatever that block type has).
 4. Use ↑ / ↓ to reorder blocks, or **Remove** to delete one.
 5. To add something new to the page, pick a block type from the dropdown at the bottom and click **Add Block**.
-6. Click **Save Page** when you're done.
+6. Click **Save Page**, then click **Preview ↗** to open the page in a new tab exactly as visitors will see it — handy for checking a draft before you publish it. (Preview only shows what was last saved, so save first if you've made changes.)
 
 > Note: **Blog** and **Donations** use their own fixed layouts (because they need special features like post filtering and bank-detail copy buttons) — you'll see a note saying so instead of a block list when you open them. You can still change their title, status, and navigation placement here; manage their actual content from the **Blog & Dharma Media** and **Donations** sections instead.
 
@@ -115,6 +115,10 @@ This is the most flexible part of the admin — it's how you build and edit page
 | Donation Block | A short "Support Us" teaser linking to the full Donations page |
 | Contact / Location Block | Address, hours, phone, email, and a map note |
 | FAQ / Schedule List | A list of question-and-answer items |
+
+Hero Banner can also take an optional **background video URL** (a direct link to an MP4/WebM file) instead of a plain background image — it plays muted and looped, and automatically falls back to the background image if left blank, if the video fails to load, or for visitors who have "reduce motion" turned on.
+
+**Picking images:** anywhere you see an image field (block images, the logo in Branding, the QR code in Donations), click **Choose from gallery** to pick a photo you've already uploaded to Media / Gallery, instead of uploading or pasting a URL again. Uploaded photos are also automatically resized/compressed to a reasonable size, so a large phone photo doesn't bloat the page.
 
 ---
 

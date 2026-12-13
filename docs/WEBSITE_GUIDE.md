@@ -34,6 +34,7 @@ Every page's visibility and position in the navigation menu (header, footer, bot
 - Browse all public pages and filter/paginate through blog posts by tag.
 - See which page they're currently on highlighted in the navigation menu.
 - On mobile, scroll with the header pinned in place for easy access to the menu; on larger screens, a back-to-top button appears after scrolling down and jumps back to the top of the page.
+- See a looping background video on the Home banner if staff have set one (it falls back to a still image automatically, including for visitors with "reduce motion" turned on — see below).
 - Click any gallery photo to view it larger (keyboard arrow keys move between photos, Escape closes it).
 - Play embedded audio/video Dharma talks directly in the browser.
 - Submit a message through the Contact page's inquiry form, and see the actual reason if a submission fails (e.g. a required field was missing) rather than a generic error.
@@ -44,6 +45,6 @@ Every page's visibility and position in the navigation menu (header, footer, bot
 
 ## What visitors never see
 
-- Draft blog posts or draft pages — these only become visible once a staff member publishes them.
+- Draft blog posts or draft pages — these only become visible once a staff member publishes them. Signed-in staff can still check a draft's appearance before publishing via the **Preview ↗** link in Pages & Layouts / Blog & Dharma Media (see the Admin User Guide) — this only works for someone already signed into the admin, in any browser tab.
 - Archived retreats — these stay in staff records but drop off the public "upcoming" list.
 - The admin area itself (`/admin`) — it requires the center's admin password to enter.

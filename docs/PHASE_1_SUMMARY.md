@@ -2,7 +2,7 @@
 
 Status snapshot as of 2026-12-13, for planning Phase 2. This describes what was actually built, not the original brief — see "Known limitations" for the gap between the two.
 
-> **Update (2026-12-13, later the same day):** a 12-item client feedback list came in after this summary was written and is being worked in stages. **Stage 1 — nav highlighting, sticky mobile nav + back-to-top, admin-editable org name/logo, and an error-message audit across admin + the contact form — is done and deployed** (see the Admin/Website guides' Branding sections). **Stage 2 (gallery picker, background media, image optimization) and Stage 3 (visual redesign + preview-before-publish) are in progress / planned next.** Several items below this point ("Known limitations," "Natural Phase 2 candidates") were also resolved by commits made after this summary was first written — email notifications, SEO basics, and multi-user accounts all already shipped.
+> **Update (2026-12-13, later the same day):** a 12-item client feedback list came in after this summary was written and was worked in stages, all now shipped. **Stage 1** — nav highlighting, sticky mobile nav + back-to-top, admin-editable org name/logo, and an error-message audit across admin + the contact form. **Stage 2** — a gallery picker for block image fields, an optional looping background video on the Hero block, and client-side resize/compression of uploaded photos. **Stage 3** — preview-before-publish (a staff-only new-tab link for draft pages/posts) and a warm/organic editorial visual pass on Quote Callout, Guru Spotlight, Text + Image Split, Card Grid, and Hero. See the Admin/Website guides for the staff-facing how-to. Several items below this point ("Known limitations," "Natural Phase 2 candidates") were also resolved by commits made after this summary was first written — email notifications, SEO basics, and multi-user accounts all already shipped.
 
 ## Public site
 
@@ -51,25 +51,27 @@ Every admin list/settings screen now shows the server's actual error message on 
 
 ## Known limitations (carry into Phase 2 planning)
 
-1. **No image optimization/CDN pipeline** beyond whatever Next.js and Supabase Storage do by default. Slated for Stage 2 of the current feedback-list work.
-2. **No gallery picker for block images** — image fields take a direct upload or URL; picking an existing gallery photo isn't wired up yet. Slated for Stage 2.
-3. **No background-media (video/image) option for blocks** — Hero Banner and similar blocks take a single still image. Slated for Stage 2.
-4. **No preview-before-publish** — a draft page/post can only be checked by temporarily publishing it. Slated for Stage 3.
-5. **English only** — the locale system supports more languages structurally but only `locale-en.json`/`locale-en` exists.
-6. **No automated tests** — correctness so far has been manual verification (build output, manual admin walkthroughs, and a manual read/write/upload round-trip against Supabase).
-7. **Secrets hygiene**: `.env.production.local` was previously tracked in git (public repo) with a real password; it was untracked and real values (including the Supabase service_role key) are now set only via `.env.local` (gitignored) and the hosting provider's dashboard.
+1. **Image optimization is client-side only** — uploaded photos are downscaled/compressed in the browser before upload (`lib/images/clientResize.ts`), but there's still no `next/image`/CDN-level resizing-on-read, no responsive `srcset`, and no optimization at all for pasted external URLs. `next.config.mjs` deliberately opts out of `next/image` since admins can paste arbitrary external image URLs, not just their own uploads.
+2. **Background video is paste-a-URL only** — Hero's `backgroundVideo` field takes a direct link (mirroring the existing Dharma Media audio/video pattern); there's no upload path for video files, and no YouTube/Vimeo-style embed support.
+3. **Preview doesn't cover fixed-template pages** — Blog/Donations pull their real content from their own stores rather than `page.blocks`, so previewing one of those `PageDoc`s just shows a note instead of a true content preview.
+4. **English only** — the locale system supports more languages structurally but only `locale-en.json`/`locale-en` exists.
+5. **No automated tests** — correctness so far has been manual verification (build output, manual admin walkthroughs, and a manual read/write/upload round-trip against Supabase).
+6. **Secrets hygiene**: `.env.production.local` was previously tracked in git (public repo) with a real password; it was untracked and real values (including the Supabase service_role key) are now set only via `.env.local` (gitignored) and the hosting provider's dashboard.
 
 ## What's shipped since this summary was first written
 
 - Fixed stale static rendering on public pages and the admin login gate (both now re-render per request).
 - **Replaced JSON-file storage with Supabase** (Postgres + Storage) so admin edits persist in production, including on Vercel — this was the main blocker preventing the CMS from working on the live site. Migrated existing seed content into Supabase.
 - Contact-form email notifications (Resend), SEO basics (sitemap.xml, robots.txt, per-page metadata/OG tags), and multi-user admin accounts with Owner/Editor roles.
-- **Stage 1 of a new 12-item client feedback list**: active nav highlighting, sticky mobile nav + back-to-top button, admin-editable organization name/logo (Branding), and an error-message audit across every admin list/settings screen and the public contact form.
+- **All three stages of a 12-item client feedback list:**
+  - *Stage 1* — active nav highlighting, sticky mobile nav + back-to-top button, admin-editable organization name/logo (Branding), and an error-message audit across every admin list/settings screen and the public contact form.
+  - *Stage 2* — a gallery picker (`components/admin/GalleryPickerModal.tsx`) wired into every image field via `ImageUploadField.tsx`, an optional looping background video on Hero, and client-side photo resize/compression before upload.
+  - *Stage 3* — preview-before-publish for pages and blog posts (`/preview/pages/[id]`, `/preview/blog/[id]`), and a warm/organic editorial visual pass (two new design tokens, `--radius-organic`/`--shadow-soft`) on Quote Callout, Guru Spotlight, Text + Image Split, Card Grid, and Hero.
 
 ## Natural next candidates
 
-- **Stage 2 (next up):** a gallery picker for block image fields, background media (video/image) for blocks like Hero Banner, image optimization.
-- **Stage 3:** visual redesign (warmer/more organic editorial look) and preview-before-publish (open a draft in a new tab before publishing).
+- Server-side/CDN image optimization (e.g. Supabase Storage's transform API) to go further than the client-side resize already in place.
+- Extending the warm/organic redesign pass to the blocks deliberately left out this round (Donations, Contact, FAQ, Timetable, Upcoming Retreats) and to the admin UI, if the look lands well.
 - Additional locale(s).
 - Automated test coverage for admin CRUD flows.
 - Per-collection Postgres tables / stronger typing if the generic jsonb schema starts to feel limiting (e.g. for querying/reporting across collections).
