@@ -63,6 +63,16 @@ a {
   }
 }
 
+/* Inverse of the gate above: a Hero background video autoplays by
+   default (it's muted/looped, not a jarring effect), so this hides it
+   only when the visitor has asked for reduced motion -- the background
+   image underneath (always rendered when set) shows through instead. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe-bg-video {
+    display: none;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
